@@ -1,0 +1,28 @@
+{
+  "name": "geek-explainer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pixel-art geek explainer video pipeline: idea/script -> storyboard -> voice -> lip sync -> Remotion render.",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts GeekDemo out/video.mp4",
+    "render:demo": "remotion render src/index.ts GeekDemo out/demo.mp4",
+    "still": "remotion still src/index.ts GeekDemo out/still.png",
+    "voice": "python pipeline/voice.py",
+    "lipsync": "python pipeline/lipsync.py"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "pixelfx": "file:../pixelfx",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
