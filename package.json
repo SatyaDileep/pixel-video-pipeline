@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "render": "remotion render src/index.ts GeekDemo out/video.mp4",
     "render:demo": "remotion render src/index.ts GeekDemo out/demo.mp4",
+    "render:family": "remotion render src/index.ts GeekFamily out/family-draft.mp4",
     "still": "remotion still src/index.ts GeekDemo out/still.png",
     "voice": "python pipeline/voice.py",
     "lipsync": "python pipeline/lipsync.py"

@@ -1,5 +1,9 @@
 export type MouthShape = "X" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
 
+export type CharacterKind = "geek" | "female" | "baby";
+
+export type BabyMode = "crawl" | "sit" | "wave";
+
 export type Gesture =
   | "idle"
   | "explain"
@@ -29,6 +33,8 @@ export interface CharacterState {
   browTilt: number;
   headTilt: number;
   lean: number;
+  kind?: CharacterKind;
+  babyMode?: BabyMode;
 }
 
 export interface LipCue {
@@ -51,6 +57,12 @@ export interface CaptionLine {
 
 export interface DemoState {
   character: CharacterState;
+  caption: CaptionLine | null;
+  energy: number;
+}
+
+export interface FamilyState {
+  characters: CharacterState[];
   caption: CaptionLine | null;
   energy: number;
 }

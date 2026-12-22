@@ -11,33 +11,143 @@ import {
   solveIK,
   type Ctx,
 } from "./draw";
-import type { CharacterState, Gesture, MouthShape } from "./types";
+import type { CharacterKind, CharacterState, Gesture, MouthShape } from "./types";
 
-export const GEEK = {
-  outline: "#17111f",
-  skin: "#f4c79f",
-  skinShade: "#d9956b",
-  skinLight: "#ffddb9",
-  hair: "#2a2038",
-  hairHi: "#46305c",
-  hoodie: "#ff9f1c",
-  hoodieShade: "#d97706",
-  hoodieLight: "#ffc14d",
-  shirt: "#f6f1e7",
-  pants: "#2c3352",
-  pantsShade: "#1d2238",
-  shoe: "#e9e7f2",
-  shoeShade: "#b8b4c9",
-  accent: "#ff3d81",
-  lens: "rgba(120, 235, 255, 0.16)",
-  lensGlint: "#d6fbff",
-  mouth: "#4a1d28",
-  tongue: "#e86577",
-  teeth: "#fff7e9",
-  blush: "rgba(255, 94, 140, 0.28)",
+export interface CharacterPalette {
+  outline: string;
+  skin: string;
+  skinShade: string;
+  skinLight: string;
+  hair: string;
+  hairHi: string;
+  /** Hoodie / blazer / onesie. */
+  top: string;
+  topShade: string;
+  topLight: string;
+  /** Inner shirt / blouse / diaper. */
+  shirt: string;
+  /** Pants / skirt. */
+  bottom: string;
+  bottomShade: string;
+  shoe: string;
+  shoeShade: string;
+  accent: string;
+  lens: string;
+  lensGlint: string;
+  mouth: string;
+  tongue: string;
+  teeth: string;
+  blush: string;
+}
+
+export interface CharacterDef {
+  kind: CharacterKind;
+  palette: CharacterPalette;
+  glasses: boolean;
+  hair: "short" | "long";
+  outfit: "hoodie" | "blazer" | "onesie";
+  build: {
+    shoulder: number;
+    arm: number;
+    hip: number;
+    thigh: number;
+    calf: number;
+    shadow: number;
+  };
+}
+
+export const CHARACTERS: Record<CharacterKind, CharacterDef> = {
+  geek: {
+    kind: "geek",
+    glasses: true,
+    hair: "short",
+    outfit: "hoodie",
+    build: { shoulder: 60, arm: 28, hip: 28, thigh: 31, calf: 25, shadow: 82 },
+    palette: {
+      outline: "#17111f",
+      skin: "#f4c79f",
+      skinShade: "#d9956b",
+      skinLight: "#ffddb9",
+      hair: "#2a2038",
+      hairHi: "#46305c",
+      top: "#ff9f1c",
+      topShade: "#d97706",
+      topLight: "#ffc14d",
+      shirt: "#f6f1e7",
+      bottom: "#2c3352",
+      bottomShade: "#1d2238",
+      shoe: "#e9e7f2",
+      shoeShade: "#b8b4c9",
+      accent: "#ff3d81",
+      lens: "rgba(120, 235, 255, 0.16)",
+      lensGlint: "#d6fbff",
+      mouth: "#4a1d28",
+      tongue: "#e86577",
+      teeth: "#fff7e9",
+      blush: "rgba(255, 94, 140, 0.28)",
+    },
+  },
+  female: {
+    kind: "female",
+    glasses: false,
+    hair: "long",
+    outfit: "blazer",
+    build: { shoulder: 54, arm: 25, hip: 24, thigh: 27, calf: 22, shadow: 76 },
+    palette: {
+      outline: "#14101f",
+      skin: "#f7c9a4",
+      skinShade: "#dd9a74",
+      skinLight: "#ffe2c6",
+      hair: "#3d241c",
+      hairHi: "#6b3d27",
+      top: "#2e4a7d",
+      topShade: "#1f3359",
+      topLight: "#4a6ba6",
+      shirt: "#f8f3ea",
+      bottom: "#222a46",
+      bottomShade: "#151a2e",
+      shoe: "#191622",
+      shoeShade: "#0f0d15",
+      accent: "#ff3d81",
+      lens: "transparent",
+      lensGlint: "transparent",
+      mouth: "#5b1f2c",
+      tongue: "#ef6f7f",
+      teeth: "#fff7e9",
+      blush: "rgba(255, 110, 140, 0.3)",
+    },
+  },
+  baby: {
+    kind: "baby",
+    glasses: false,
+    hair: "short",
+    outfit: "onesie",
+    build: { shoulder: 31, arm: 20, hip: 16, thigh: 22, calf: 18, shadow: 64 },
+    palette: {
+      outline: "#1c1426",
+      skin: "#ffd3ae",
+      skinShade: "#e8a377",
+      skinLight: "#fff0dd",
+      hair: "#7a4a2a",
+      hairHi: "#a76b3e",
+      top: "#5fe0c8",
+      topShade: "#37b39e",
+      topLight: "#a8f5e5",
+      shirt: "#fff3d6",
+      bottom: "#f4e6c8",
+      bottomShade: "#d8c39c",
+      shoe: "#ffb347",
+      shoeShade: "#d98c26",
+      accent: "#ff3d81",
+      lens: "transparent",
+      lensGlint: "transparent",
+      mouth: "#4a1d28",
+      tongue: "#e86577",
+      teeth: "#fff7e9",
+      blush: "rgba(255, 94, 140, 0.34)",
+    },
+  },
 };
-
-type Palette = typeof GEEK;
 
 interface JumpPose {
   y: number;
@@ -155,17 +265,36 @@ function gesturePose(g: Gesture, t: number): GesturePose {
 }
 
 export function drawCharacter(ctx: Ctx, state: CharacterState) {
-  const pal = GEEK;
+  const kind = state.kind ?? "geek";
+  const def = CHARACTERS[kind];
+  if (kind === "baby") drawBaby(ctx, state, def);
+  else drawAdult(ctx, state, def);
+}
+
+// ---------------------------------------------------------------------------
+// Adults: shared rig, per-character palette + outfit + hair.
+// ---------------------------------------------------------------------------
+
+function drawAdult(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  const pal = def.palette;
   const jump = state.jumpT === null ? null : jumpPose(state.jumpT);
   const g = gesturePose(state.gesture, state.t);
   const jumpHeight = jump ? Math.max(0, -jump.y) : 0;
 
-  // Floor shadow stays on the ground while he jumps.
+  // Floor shadow stays on the ground while jumping.
   ctx.save();
   ctx.globalAlpha = 0.34 * (1 - clamp(jumpHeight / 340) * 0.75);
   ctx.fillStyle = "#05030b";
   ctx.beginPath();
-  ctx.ellipse(state.x, state.y + 4, 82 * (1 - clamp(jumpHeight / 520) * 0.55), 15 * (1 - clamp(jumpHeight / 520) * 0.4), 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    state.x,
+    state.y + 4,
+    def.build.shadow * (1 - clamp(jumpHeight / 520) * 0.55),
+    15 * (1 - clamp(jumpHeight / 520) * 0.4),
+    0,
+    0,
+    Math.PI * 2,
+  );
   ctx.fill();
   ctx.restore();
 
@@ -174,8 +303,8 @@ export function drawCharacter(ctx: Ctx, state: CharacterState) {
   ctx.scale(state.scale * state.flip, state.scale);
   if (jump) ctx.scale(jump.sx, jump.sy);
 
-  drawLeg(ctx, -1, state, jump, pal, true);
-  drawLeg(ctx, 1, state, jump, pal, false);
+  drawLeg(ctx, -1, state, jump, def, true);
+  drawLeg(ctx, 1, state, jump, def, false);
 
   const bob = jump ? 0 : state.walkAmount * Math.abs(Math.sin(state.walkPhase)) * 2.5 + Math.sin(state.t * 2.2) * 1.2;
   ctx.save();
@@ -183,10 +312,10 @@ export function drawCharacter(ctx: Ctx, state: CharacterState) {
   ctx.rotate(state.lean + g.lean);
   ctx.translate(0, 108 + bob);
 
-  drawArm(ctx, -1, g.far, g, state, pal, true);
-  drawTorso(ctx, pal);
-  drawHead(ctx, state, pal);
-  drawArm(ctx, 1, g.near, g, state, pal, false);
+  drawArm(ctx, -1, g.far, g, state, def, true);
+  drawTorso(ctx, def);
+  drawHead(ctx, state, def);
+  drawArm(ctx, 1, g.near, g, state, def, false);
 
   ctx.restore();
   ctx.restore();
@@ -197,10 +326,12 @@ function drawLeg(
   side: number,
   state: CharacterState,
   jump: JumpPose | null,
-  pal: Palette,
+  def: CharacterDef,
   far: boolean,
 ) {
-  const hipX = side * 28;
+  const pal = def.palette;
+  const b = def.build;
+  const hipX = side * b.hip;
   const hipY = -108;
   const offset = side === 1 ? 0 : Math.PI;
   let a = Math.sin(state.walkPhase + offset) * 0.55 * state.walkAmount;
@@ -221,21 +352,44 @@ function drawLeg(
   const ax = kx + Math.sin(ka) * 48;
   const ay = ky + Math.cos(ka) * 48;
 
-  capsule(ctx, hipX, hipY, kx, ky, 31, far ? pal.pantsShade : pal.pants, pal.outline, 5);
-  capsule(ctx, kx, ky, ax, ay, 25, far ? pal.pantsShade : pal.pants, pal.outline, 5);
+  capsule(ctx, hipX, hipY, kx, ky, b.thigh, far ? pal.bottomShade : pal.bottom, pal.outline, 5);
+  capsule(ctx, kx, ky, ax, ay, b.calf, far ? pal.bottomShade : pal.bottom, pal.outline, 5);
 
   ctx.save();
   ctx.translate(ax, ay);
   ctx.rotate(ka * 0.55);
-  shapeRR(ctx, -20, -8, 42, 16, 6, far ? pal.shoeShade : pal.shoe, pal.outline, 5);
-  ctx.fillStyle = pal.accent;
-  ctx.fillRect(4, -5, 12, 5);
+  if (def.outfit === "blazer") {
+    // Low-heeled pump: pointed toe plus a slim heel.
+    ctx.beginPath();
+    ctx.moveTo(-17, -8);
+    ctx.lineTo(6, -7);
+    ctx.lineTo(24, 1);
+    ctx.quadraticCurveTo(25, 7, 16, 7);
+    ctx.lineTo(-14, 8);
+    ctx.closePath();
+    ctx.fillStyle = far ? pal.shoeShade : pal.shoe;
+    ctx.fill();
+    ctx.strokeStyle = pal.outline;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    line(ctx, -13, 6, -13, 14, pal.shoeShade, 5);
+  } else {
+    shapeRR(ctx, -20, -8, 42, 16, 6, far ? pal.shoeShade : pal.shoe, pal.outline, 5);
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(4, -5, 12, 5);
+  }
   ctx.restore();
 }
 
-function drawTorso(ctx: Ctx, pal: Palette) {
+function drawTorso(ctx: Ctx, def: CharacterDef) {
+  if (def.outfit === "blazer") drawBlazerTorso(ctx, def.palette);
+  else drawHoodieTorso(ctx, def.palette);
+}
+
+function drawHoodieTorso(ctx: Ctx, pal: CharacterPalette) {
   // Hood bunched behind the neck.
-  shapeEllipse(ctx, 0, -246, 56, 30, pal.hoodieShade, pal.outline, 5);
+  shapeEllipse(ctx, 0, -246, 56, 30, pal.topShade, pal.outline, 5);
 
   ctx.beginPath();
   ctx.moveTo(-56, -246);
@@ -245,7 +399,7 @@ function drawTorso(ctx: Ctx, pal: Palette) {
   ctx.lineTo(62, -180);
   ctx.quadraticCurveTo(72, -220, 56, -246);
   ctx.closePath();
-  ctx.fillStyle = pal.hoodie;
+  ctx.fillStyle = pal.top;
   ctx.fill();
   ctx.strokeStyle = pal.outline;
   ctx.lineWidth = 6;
@@ -256,7 +410,7 @@ function drawTorso(ctx: Ctx, pal: Palette) {
   line(ctx, -50, -113, 50, -113, pal.outline, 4);
   ctx.save();
   ctx.globalAlpha = 0.35;
-  ctx.fillStyle = pal.hoodieShade;
+  ctx.fillStyle = pal.topShade;
   ctx.beginPath();
   ctx.moveTo(-56, -246);
   ctx.quadraticCurveTo(-72, -220, -62, -180);
@@ -280,7 +434,7 @@ function drawTorso(ctx: Ctx, pal: Palette) {
   ctx.stroke();
 
   // Kangaroo pocket.
-  shapeRR(ctx, -38, -186, 76, 38, 10, pal.hoodieShade, pal.outline, 4);
+  shapeRR(ctx, -38, -186, 76, 38, 10, pal.topShade, pal.outline, 4);
   line(ctx, -32, -184, 32, -184, pal.outline, 3);
 
   // Drawstrings.
@@ -293,7 +447,118 @@ function drawTorso(ctx: Ctx, pal: Palette) {
   pixelHeart(ctx, 27, -222, 2.4, pal.accent);
 }
 
-function drawHead(ctx: Ctx, state: CharacterState, pal: Palette) {
+function drawBlazerTorso(ctx: Ctx, pal: CharacterPalette) {
+  // Pencil skirt.
+  ctx.beginPath();
+  ctx.moveTo(-56, -134);
+  ctx.lineTo(56, -134);
+  ctx.quadraticCurveTo(66, -104, 66, -68);
+  ctx.quadraticCurveTo(0, -58, -66, -68);
+  ctx.quadraticCurveTo(-66, -104, -56, -134);
+  ctx.closePath();
+  ctx.fillStyle = pal.bottom;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  ctx.save();
+  ctx.globalAlpha = 0.42;
+  ctx.fillStyle = pal.bottomShade;
+  ctx.beginPath();
+  ctx.moveTo(-56, -134);
+  ctx.lineTo(-22, -134);
+  ctx.lineTo(-28, -64);
+  ctx.lineTo(-64, -68);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  line(ctx, 8, -128, 10, -70, pal.bottomShade, 3);
+
+  // Tailored blazer body.
+  ctx.beginPath();
+  ctx.moveTo(-52, -250);
+  ctx.quadraticCurveTo(-68, -226, -58, -186);
+  ctx.quadraticCurveTo(-48, -150, -60, -112);
+  ctx.lineTo(-44, -112);
+  ctx.quadraticCurveTo(0, -104, 44, -112);
+  ctx.lineTo(60, -112);
+  ctx.quadraticCurveTo(48, -150, 58, -186);
+  ctx.quadraticCurveTo(68, -226, 52, -250);
+  ctx.quadraticCurveTo(0, -262, -52, -250);
+  ctx.closePath();
+  ctx.fillStyle = pal.top;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Side shade.
+  ctx.save();
+  ctx.globalAlpha = 0.32;
+  ctx.fillStyle = pal.topShade;
+  ctx.beginPath();
+  ctx.moveTo(-52, -250);
+  ctx.lineTo(-28, -255);
+  ctx.lineTo(-25, -108);
+  ctx.lineTo(-44, -112);
+  ctx.lineTo(-60, -112);
+  ctx.lineTo(-58, -186);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Blouse V.
+  ctx.beginPath();
+  ctx.moveTo(-18, -252);
+  ctx.lineTo(0, -196);
+  ctx.lineTo(18, -252);
+  ctx.closePath();
+  ctx.fillStyle = pal.shirt;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // Notched lapels.
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(side * 20, -252);
+    ctx.lineTo(side * 50, -234);
+    ctx.lineTo(side * 30, -196);
+    ctx.lineTo(side * 6, -196);
+    ctx.lineTo(side * 2, -208);
+    ctx.closePath();
+    ctx.fillStyle = side < 0 ? pal.top : pal.topLight;
+    ctx.fill();
+    ctx.strokeStyle = pal.outline;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
+
+  // Center closure + buttons.
+  line(ctx, 0, -194, 0, -110, pal.outline, 3);
+  fillEllipse(ctx, 0, -172, 5.5, 5.5, pal.accent);
+  fillEllipse(ctx, 0, -146, 5.5, 5.5, pal.accent);
+
+  // Pocket flaps.
+  line(ctx, -48, -148, -26, -144, pal.topLight, 4);
+  line(ctx, 48, -148, 26, -144, pal.topLight, 4);
+
+  // Pendant.
+  fillEllipse(ctx, 0, -220, 4.5, 5.5, pal.accent);
+  fillEllipse(ctx, -1.5, -222, 1.6, 1.8, "#ffd6e6");
+}
+
+function drawHead(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  if (def.hair === "long") drawHeadLong(ctx, state, def);
+  else drawHeadShort(ctx, state, def);
+}
+
+function drawHeadShort(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  const pal = def.palette;
   ctx.save();
   ctx.translate(0, -270);
   ctx.rotate(state.headTilt);
@@ -380,8 +645,12 @@ function drawHead(ctx: Ctx, state: CharacterState, pal: Palette) {
   line(ctx, 36, -402, 44, -416, pal.hairHi, 4);
   ctx.restore();
 
-  drawGlasses(ctx, state, pal);
-  drawBrows(ctx, state, pal);
+  if (def.glasses) {
+    drawGlasses(ctx, state, pal);
+  } else {
+    drawOpenEyes(ctx, state, pal, false);
+  }
+  drawBrows(ctx, state, pal, false);
 
   // Nose: a soft shadow, no outline, so only the mouth reads as a hole.
   ctx.save();
@@ -406,7 +675,117 @@ function drawHead(ctx: Ctx, state: CharacterState, pal: Palette) {
   ctx.restore();
 }
 
-function drawGlasses(ctx: Ctx, state: CharacterState, pal: Palette) {
+function drawHeadLong(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  const pal = def.palette;
+  ctx.save();
+  ctx.translate(0, -270);
+  ctx.rotate(state.headTilt);
+  ctx.translate(0, 270);
+
+  // Neck.
+  shapeRR(ctx, -13, -294, 26, 46, 8, pal.skin, pal.outline, 5);
+
+  // Long hair falling over both shoulders.
+  for (const side of [-1, 1] as const) {
+    const sway = Math.sin(state.t * 1.6 + side) * 3;
+    ctx.beginPath();
+    ctx.moveTo(side * 78, -372);
+    ctx.quadraticCurveTo(side * 108, -336, side * 102 + sway, -262);
+    ctx.quadraticCurveTo(side * 100 + sway, -218, side * 70 + sway, -204);
+    ctx.quadraticCurveTo(side * 50 + sway, -206, side * 48, -244);
+    ctx.lineTo(side * 50, -322);
+    ctx.closePath();
+    ctx.fillStyle = pal.hair;
+    ctx.fill();
+    ctx.strokeStyle = pal.outline;
+    ctx.lineWidth = 6;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+  }
+
+  // Crown volume.
+  shapeEllipse(ctx, 0, -360, 96, 88, pal.hair, pal.outline, 6);
+
+  // Face.
+  shapeEllipse(ctx, 0, -330, 74, 70, pal.skin, pal.outline, 6);
+  ctx.save();
+  ctx.globalAlpha = 0.2;
+  fillEllipse(ctx, 0, -300, 42, 15, pal.skinShade);
+  ctx.restore();
+
+  // Side locks framing the cheeks.
+  for (const side of [-1, 1] as const) {
+    ctx.beginPath();
+    ctx.moveTo(side * 84, -360);
+    ctx.quadraticCurveTo(side * 96, -310, side * 78, -260);
+    ctx.quadraticCurveTo(side * 60, -260, side * 60, -300);
+    ctx.lineTo(side * 62, -348);
+    ctx.closePath();
+    ctx.fillStyle = pal.hair;
+    ctx.fill();
+    ctx.strokeStyle = pal.outline;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+  }
+
+  // Side-swept bangs.
+  ctx.beginPath();
+  ctx.moveTo(-80, -346);
+  ctx.quadraticCurveTo(-92, -412, -44, -424);
+  ctx.quadraticCurveTo(16, -440, 72, -412);
+  ctx.quadraticCurveTo(92, -394, 84, -356);
+  ctx.quadraticCurveTo(66, -380, 40, -382);
+  ctx.quadraticCurveTo(10, -382, -22, -392);
+  ctx.quadraticCurveTo(-54, -376, -80, -346);
+  ctx.closePath();
+  ctx.fillStyle = pal.hair;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Hair highlights.
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  line(ctx, -46, -410, -18, -418, pal.hairHi, 4);
+  line(ctx, 20, -416, 46, -408, pal.hairHi, 4);
+  line(ctx, -88, -330, -92, -286, pal.hairHi, 4);
+  line(ctx, 90, -334, 94, -290, pal.hairHi, 4);
+  ctx.restore();
+
+  // Earrings.
+  for (const side of [-1, 1] as const) {
+    shapeEllipse(ctx, side * 82, -254, 5.5, 6.5, pal.accent, pal.outline, 3);
+  }
+
+  // No glasses for the female character.
+  drawOpenEyes(ctx, state, pal, true);
+  drawBrows(ctx, state, pal, true);
+
+  // Nose.
+  ctx.save();
+  ctx.globalAlpha = 0.75;
+  fillEllipse(ctx, 0, -316, 5, 6.5, pal.skinShade);
+  ctx.restore();
+  fillEllipse(ctx, -1.5, -313, 2, 2.8, pal.skinLight);
+
+  // Blush + a few freckles.
+  fillEllipse(ctx, -50, -308, 13, 6.5, pal.blush);
+  fillEllipse(ctx, 50, -308, 13, 6.5, pal.blush);
+  ctx.save();
+  ctx.globalAlpha = 0.45;
+  fillEllipse(ctx, -46, -302, 2.4, 2.4, pal.skinShade);
+  fillEllipse(ctx, 46, -302, 2.4, 2.4, pal.skinShade);
+  ctx.restore();
+
+  drawMouth(ctx, state.mouth, pal, 0.9);
+
+  ctx.restore();
+}
+
+function drawGlasses(ctx: Ctx, state: CharacterState, pal: CharacterPalette) {
   // Lenses first, eyes behind the frame, then frame + glints.
   shapeRR(ctx, -68, -366, 56, 46, 14, pal.lens, "transparent", 0);
   shapeRR(ctx, 12, -366, 56, 46, 14, pal.lens, "transparent", 0);
@@ -424,7 +803,7 @@ function drawGlasses(ctx: Ctx, state: CharacterState, pal: Palette) {
   line(ctx, 22, -356, 32, -346, pal.lensGlint, 3);
 }
 
-function drawEye(ctx: Ctx, cx: number, cy: number, state: CharacterState, pal: Palette) {
+function drawEye(ctx: Ctx, cx: number, cy: number, state: CharacterState, pal: CharacterPalette) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(1, 1 - state.blink * 0.92);
@@ -436,20 +815,48 @@ function drawEye(ctx: Ctx, cx: number, cy: number, state: CharacterState, pal: P
   ctx.restore();
 }
 
-function drawBrows(ctx: Ctx, state: CharacterState, pal: Palette) {
-  const y = -384 - state.browRaise * 6;
-  for (const side of [-1, 1]) {
+/** Eyes without a frame: used by the female (eyelashes) and other no-glasses adults. */
+function drawOpenEyes(ctx: Ctx, state: CharacterState, pal: CharacterPalette, lashes: boolean) {
+  const open = 1 - state.blink;
+  for (const side of [-1, 1] as const) {
+    const cx = side * 36;
     ctx.save();
-    ctx.translate(side * 40, y);
-    ctx.rotate(side * -state.browTilt);
-    fillRR(ctx, -18, -4, 36, 8, 4, pal.hair);
+    ctx.translate(cx, -342);
+    ctx.scale(1, 1 - state.blink * 0.94);
+    shapeEllipse(ctx, 0, 0, 15, 12, pal.shirt, pal.outline, 3);
+    const px = state.lookX * 5.5;
+    const py = state.lookY * 4;
+    fillEllipse(ctx, px, py, 7, 8.5, pal.outline);
+    fillEllipse(ctx, px + 2.4, py - 2.8, 2.2, 2.2, "#ffffff");
+    ctx.restore();
+    if (lashes) {
+      line(ctx, cx + side * 8, -342 - 11 * open, cx + side * 20, -342 - 15 * open, pal.outline, 4);
+    }
+  }
+}
+
+function drawBrows(ctx: Ctx, state: CharacterState, pal: CharacterPalette, thin: boolean) {
+  const y = -384 - state.browRaise * 6 + (thin ? -4 : 0);
+  const w = thin ? 26 : 36;
+  const h = thin ? 4.5 : 8;
+  const arch = thin ? 0.04 : 0;
+  for (const side of [-1, 1] as const) {
+    ctx.save();
+    ctx.translate(side * 36, y);
+    ctx.rotate(side * -state.browTilt + side * arch);
+    fillRR(ctx, -w / 2, -h / 2, w, h, h / 2, pal.hair);
     ctx.restore();
   }
 }
 
-function drawMouth(ctx: Ctx, shape: MouthShape, pal: Palette) {
+function drawMouth(ctx: Ctx, shape: MouthShape, pal: CharacterPalette, scale = 1) {
+  drawMouthAt(ctx, shape, pal, -292, scale);
+}
+
+function drawMouthAt(ctx: Ctx, shape: MouthShape, pal: CharacterPalette, y: number, scale = 1) {
   ctx.save();
-  ctx.translate(0, -292);
+  ctx.translate(0, y);
+  ctx.scale(scale, scale);
   const ink = pal.mouth;
   const ol = pal.outline;
 
@@ -509,23 +916,33 @@ function drawArm(
   target: { x: number; y: number },
   g: GesturePose,
   state: CharacterState,
-  pal: Palette,
+  def: CharacterDef,
   far: boolean,
 ) {
-  const shoulderX = side * 60;
+  const pal = def.palette;
+  const b = def.build;
+  const shoulderX = side * b.shoulder;
   const shoulderY = -238 - g.shoulderLift;
   const { ex, ey, hx, hy } = solveIK(shoulderX, shoulderY, target.x, target.y, 62, 58, side);
-  const sleeve = far ? pal.hoodieShade : pal.hoodie;
-  const cuff = far ? pal.hoodie : pal.hoodieLight;
+  const sleeve = far ? pal.topShade : pal.top;
+  const cuff = def.outfit === "blazer" ? pal.shirt : far ? pal.top : pal.topLight;
   const skin = far ? pal.skinShade : pal.skin;
 
-  capsule(ctx, shoulderX, shoulderY, ex, ey, 28, sleeve, pal.outline, 5);
-  capsule(ctx, ex, ey, hx, hy, 23, sleeve, pal.outline, 5);
+  capsule(ctx, shoulderX, shoulderY, ex, ey, b.arm, sleeve, pal.outline, 5);
+  capsule(ctx, ex, ey, hx, hy, b.arm - 5, sleeve, pal.outline, 5);
 
   // Cuff band.
   const cx = ex + (hx - ex) * 0.84;
   const cy = ey + (hy - ey) * 0.84;
-  capsule(ctx, cx, cy, cx + (hx - ex) * 0.06, cy + (hy - ey) * 0.06, 25, cuff, pal.outline, 3);
+  capsule(ctx, cx, cy, cx + (hx - ex) * 0.06, cy + (hy - ey) * 0.06, b.arm - 3, cuff, pal.outline, 3);
+
+  // Pendant accents on blazer cuffs.
+  if (def.outfit === "blazer") {
+    const dx = hx - ex;
+    const dy = hy - ey;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    fillEllipse(ctx, cx - (dy / len) * 4, cy + (dx / len) * 4, 2.6, 2.6, pal.accent);
+  }
 
   drawHand(ctx, hx, hy, Math.atan2(hy - ey, hx - ex), g.open, g.point, skin, pal, state, far);
 }
@@ -538,7 +955,7 @@ function drawHand(
   open: boolean,
   point: boolean,
   skin: string,
-  pal: Palette,
+  pal: CharacterPalette,
   state: CharacterState,
   far: boolean,
 ) {
@@ -564,4 +981,237 @@ function drawHand(
     capsule(ctx, 5, 3, 15, 4, 6, skin, pal.outline, 2);
   }
   ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// Baby: big head, small body, crawl / sit / wave only. Never stands.
+// ---------------------------------------------------------------------------
+
+function drawBaby(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  const pal = def.palette;
+  const mode = state.babyMode ?? "sit";
+
+  ctx.save();
+  ctx.globalAlpha = 0.32;
+  ctx.fillStyle = "#05030b";
+  ctx.beginPath();
+  const shadowRx = mode === "crawl" ? 80 : 66;
+  ctx.ellipse(state.x, state.y + 3, shadowRx * state.scale, 12 * state.scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(state.x, state.y);
+  ctx.scale(state.scale * state.flip, state.scale);
+  if (mode === "crawl") drawBabyCrawl(ctx, state, pal);
+  else drawBabySit(ctx, state, pal, mode === "wave");
+  ctx.restore();
+}
+
+function drawBabyCrawl(ctx: Ctx, state: CharacterState, pal: CharacterPalette) {
+  const amt = state.walkAmount;
+  const phase = state.walkPhase;
+  const bob = Math.abs(Math.sin(phase)) * 3 * amt;
+  const legFar = Math.sin(phase);
+  const legNear = -Math.sin(phase);
+  const armFar = Math.sin(phase + Math.PI);
+  const armNear = Math.sin(phase);
+
+  ctx.save();
+  ctx.translate(0, -bob);
+
+  // Far limbs behind the torso.
+  drawBabyCrawlLimb(ctx, -24, -56, -44, -28, -56 + legFar * 10, -8 - Math.max(0, legFar) * 8, pal, true, true);
+  drawBabyCrawlLimb(
+    ctx,
+    20,
+    -66,
+    16 + armFar * 8,
+    -42,
+    16 + armFar * 12,
+    -8 - Math.max(0, armFar) * 10,
+    pal,
+    false,
+    true,
+  );
+
+  // Torso in the onesie.
+  ctx.save();
+  ctx.translate(-2, -64);
+  ctx.rotate(-0.14);
+  shapeEllipse(ctx, 0, 0, 48, 34, pal.top, pal.outline, 6);
+  // Back seam shading.
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  ctx.fillStyle = pal.topShade;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 48, 34, 0, Math.PI * 0.45, Math.PI * 1.55);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  ctx.restore();
+
+  // Diaper over the rear.
+  shapeEllipse(ctx, -32, -56, 25, 26, pal.shirt, pal.outline, 5, -0.12);
+  line(ctx, -50, -46, -26, -62, pal.bottomShade, 3);
+
+  // Near limbs.
+  drawBabyCrawlLimb(ctx, -16, -52, -34, -22, -44 + legNear * 9, -8 - Math.max(0, legNear) * 8, pal, true, false);
+  drawBabyCrawlLimb(
+    ctx,
+    26,
+    -68,
+    30 + armNear * 10,
+    -40,
+    30 + armNear * 14,
+    -8 - Math.max(0, armNear) * 12,
+    pal,
+    false,
+    false,
+  );
+
+  // Big head leading the crawl.
+  ctx.save();
+  ctx.translate(40, -96);
+  ctx.rotate(-0.06);
+  drawBabyHead(ctx, state, pal);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawBabyCrawlLimb(
+  ctx: Ctx,
+  hx: number,
+  hy: number,
+  mx: number,
+  my: number,
+  ex: number,
+  ey: number,
+  pal: CharacterPalette,
+  leg: boolean,
+  far: boolean,
+) {
+  const skin = far ? pal.skinShade : pal.skin;
+  capsule(ctx, hx, hy, mx, my, leg ? 22 : 20, skin, pal.outline, 5);
+  capsule(ctx, mx, my, ex, ey, leg ? 18 : 17, skin, pal.outline, 5);
+  if (leg) {
+    shapeEllipse(ctx, ex, ey, 13, 9, far ? pal.shoeShade : pal.shoe, pal.outline, 4);
+  } else {
+    shapeEllipse(ctx, ex, ey, 11, 10, skin, pal.outline, 4);
+    // Sleeve cap over the shoulder.
+    shapeEllipse(ctx, hx, hy, 17, 15, far ? pal.topShade : pal.top, pal.outline, 5);
+  }
+}
+
+function drawBabySit(ctx: Ctx, state: CharacterState, pal: CharacterPalette, wave: boolean) {
+  const t = state.t;
+  const breathe = Math.sin(t * 2.6) * 1.4;
+
+  // Legs splayed forward while sitting.
+  for (const side of [-1, 1] as const) {
+    capsule(ctx, side * 14, -38, side * 36, -24, 22, side === -1 ? pal.skinShade : pal.skin, pal.outline, 5);
+    capsule(ctx, side * 36, -24, side * 48, -10, 18, side === -1 ? pal.skinShade : pal.skin, pal.outline, 5);
+    shapeEllipse(ctx, side * 54, -11, 14, 10, side === -1 ? pal.shoeShade : pal.shoe, pal.outline, 4);
+  }
+
+  ctx.save();
+  ctx.translate(0, breathe);
+
+  // Body.
+  shapeEllipse(ctx, 0, -58, 36, 42, pal.top, pal.outline, 6);
+  shapeRR(ctx, -15, -60, 30, 22, 8, pal.topLight, "transparent", 0);
+
+  // Arms.
+  drawBabySitArm(ctx, -31, -70, -43, -38, pal, false);
+  if (wave) {
+    const wx = 76 + Math.sin(t * 13) * 11;
+    const wy = -130 + Math.cos(t * 13) * 4;
+    drawBabySitArm(ctx, 31, -70, wx, wy, pal, true);
+  } else {
+    drawBabySitArm(ctx, 31, -70, 43, -38, pal, false);
+  }
+
+  // Diaper.
+  shapeEllipse(ctx, 0, -24, 35, 18, pal.shirt, pal.outline, 5);
+
+  ctx.restore();
+
+  // Head.
+  ctx.save();
+  ctx.translate(0, -122 + breathe);
+  ctx.rotate(state.headTilt);
+  drawBabyHead(ctx, state, pal);
+  ctx.restore();
+}
+
+function drawBabySitArm(
+  ctx: Ctx,
+  sx: number,
+  sy: number,
+  hx: number,
+  hy: number,
+  pal: CharacterPalette,
+  open: boolean,
+) {
+  const ang = Math.atan2(hy - sy, hx - sx);
+  const len = Math.hypot(hx - sx, hy - sy);
+  const mx = sx + Math.cos(ang) * len * 0.52 - Math.sin(ang) * 5;
+  const my = sy + Math.sin(ang) * len * 0.52 + Math.cos(ang) * 5;
+  capsule(ctx, sx, sy, mx, my, 19, pal.skin, pal.outline, 5);
+  capsule(ctx, mx, my, hx, hy, 17, pal.skin, pal.outline, 5);
+  shapeEllipse(ctx, sx, sy, 17, 15, pal.top, pal.outline, 5);
+  ctx.save();
+  ctx.translate(hx, hy);
+  if (open) ctx.rotate(ang);
+  shapeEllipse(ctx, 0, 0, 12, 12, pal.skin, pal.outline, 4);
+  if (open) {
+    for (const a of [-0.55, -0.18, 0.18, 0.55]) {
+      capsule(ctx, Math.cos(a) * 7, Math.sin(a) * 7, Math.cos(a) * 18, Math.sin(a) * 18, 6, pal.skin, pal.outline, 2);
+    }
+  }
+  ctx.restore();
+}
+
+/** Head is drawn around the origin (head centre). No glasses. */
+function drawBabyHead(ctx: Ctx, state: CharacterState, pal: CharacterPalette) {
+  // Ears.
+  for (const side of [-1, 1] as const) {
+    shapeEllipse(ctx, side * 52, 2, 10, 12, pal.skin, pal.outline, 4);
+    fillEllipse(ctx, side * 52, 2, 4, 6, pal.skinShade);
+  }
+
+  // Head.
+  shapeEllipse(ctx, 0, 0, 54, 50, pal.skin, pal.outline, 6);
+
+  // Hair tuft.
+  shapeEllipse(ctx, -8, -46, 11, 9, pal.hair, pal.outline, 4, 0.5);
+  shapeEllipse(ctx, 6, -50, 16, 11, pal.hair, pal.outline, 4, -0.35);
+  line(ctx, 12, -56, 20, -62, pal.hairHi, 4);
+
+  // Big eyes.
+  for (const side of [-1, 1] as const) {
+    ctx.save();
+    ctx.translate(side * 20, -6);
+    ctx.scale(1, 1 - state.blink * 0.93);
+    shapeEllipse(ctx, 0, 0, 11, 13, pal.shirt, pal.outline, 3);
+    const px = state.lookX * 3.5;
+    const py = state.lookY * 3;
+    fillEllipse(ctx, px, py + 1, 6, 8, pal.outline);
+    fillEllipse(ctx, px + 2.2, py - 1.8, 2.4, 2.8, "#ffffff");
+    ctx.restore();
+  }
+
+  // Brows.
+  const by = -25 - state.browRaise * 4;
+  line(ctx, -29, by, -12, by - 1, pal.hair, 4);
+  line(ctx, 12, by - 1, 29, by, pal.hair, 4);
+
+  // Cheeks + nose.
+  fillEllipse(ctx, -36, 13, 11, 6, pal.blush);
+  fillEllipse(ctx, 36, 13, 11, 6, pal.blush);
+  fillEllipse(ctx, 0, 4, 3.5, 3, pal.skinShade);
+
+  // Mouth.
+  drawMouthAt(ctx, state.mouth, pal, 20, 0.62);
 }
