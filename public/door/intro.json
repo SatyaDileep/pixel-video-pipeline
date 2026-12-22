@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "soundFile": "F:\\Coding\\geek-explainer\\public\\door\\intro.wav",
+    "duration": 1.47
+  },
+  "mouthCues": [
+    { "start": 0.00, "end": 0.05, "value": "X" },
+    { "start": 0.05, "end": 0.16, "value": "C" },
+    { "start": 0.16, "end": 0.30, "value": "B" },
+    { "start": 0.30, "end": 0.37, "value": "C" },
+    { "start": 0.37, "end": 0.61, "value": "B" },
+    { "start": 0.61, "end": 0.81, "value": "C" },
+    { "start": 0.81, "end": 0.89, "value": "A" },
+    { "start": 0.89, "end": 0.96, "value": "D" },
+    { "start": 0.96, "end": 1.37, "value": "B" },
+    { "start": 1.37, "end": 1.47, "value": "X" }
+  ]
+}

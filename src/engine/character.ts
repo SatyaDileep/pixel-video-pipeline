@@ -259,6 +259,14 @@ function gesturePose(g: Gesture, t: number): GesturePose {
         headTilt: -0.02,
         lean: -0.02,
       };
+    case "type":
+      return {
+        ...base,
+        near: { x: 94, y: -204 + Math.sin(t * 15) * 7 },
+        far: { x: -88, y: -208 - Math.sin(t * 15 + 0.8) * 7 },
+        lean: 0.015,
+        headTilt: 0.01,
+      };
     default:
       return base;
   }
@@ -280,6 +288,11 @@ function drawAdult(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   const jump = state.jumpT === null ? null : jumpPose(state.jumpT);
   const g = gesturePose(state.gesture, state.t);
   const jumpHeight = jump ? Math.max(0, -jump.y) : 0;
+  const turn = clamp(state.turn ?? 0);
+  const back = turn >= 0.5;
+  // Squash the sprite horizontally through the spin so a turn reads as a
+  // quick 2-3 frame rotation, then show the back-facing drawing.
+  const turnScale = Math.max(0.16, Math.abs(Math.cos(Math.PI * turn)));
 
   // Floor shadow stays on the ground while jumping.
   ctx.save();
@@ -300,7 +313,7 @@ function drawAdult(ctx: Ctx, state: CharacterState, def: CharacterDef) {
 
   ctx.save();
   ctx.translate(state.x, state.y + (jump?.y ?? 0));
-  ctx.scale(state.scale * state.flip, state.scale);
+  ctx.scale(state.scale * state.flip * turnScale, state.scale);
   if (jump) ctx.scale(jump.sx, jump.sy);
 
   drawLeg(ctx, -1, state, jump, def, true);
@@ -309,15 +322,281 @@ function drawAdult(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   const bob = jump ? 0 : state.walkAmount * Math.abs(Math.sin(state.walkPhase)) * 2.5 + Math.sin(state.t * 2.2) * 1.2;
   ctx.save();
   ctx.translate(0, -108);
-  ctx.rotate(state.lean + g.lean);
+  ctx.rotate(state.lean + (back ? 0 : g.lean));
   ctx.translate(0, 108 + bob);
 
-  drawArm(ctx, -1, g.far, g, state, def, true);
-  drawTorso(ctx, def);
-  drawHead(ctx, state, def);
-  drawArm(ctx, 1, g.near, g, state, def, false);
+  if (back) {
+    drawArm(ctx, -1, g.far, g, state, def, true);
+    drawBackTorso(ctx, def);
+    drawBackHead(ctx, state, def);
+    drawArm(ctx, 1, g.near, g, state, def, false);
+  } else {
+    drawArm(ctx, -1, g.far, g, state, def, true);
+    drawTorso(ctx, def);
+    drawHead(ctx, state, def);
+    drawArm(ctx, 1, g.near, g, state, def, false);
+  }
 
   ctx.restore();
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// Back view (state.turn >= 0.5). Only used by adults during turn-around beats.
+// ---------------------------------------------------------------------------
+
+function drawBackTorso(ctx: Ctx, def: CharacterDef) {
+  if (def.outfit === "blazer") drawBlazerBackTorso(ctx, def.palette);
+  else drawHoodieBackTorso(ctx, def.palette);
+}
+
+function drawHoodieBackTorso(ctx: Ctx, pal: CharacterPalette) {
+  // Body silhouette (same cut as the front).
+  ctx.beginPath();
+  ctx.moveTo(-56, -246);
+  ctx.quadraticCurveTo(-72, -220, -62, -180);
+  ctx.lineTo(-50, -112);
+  ctx.quadraticCurveTo(0, -100, 50, -112);
+  ctx.lineTo(62, -180);
+  ctx.quadraticCurveTo(72, -220, 56, -246);
+  ctx.closePath();
+  ctx.fillStyle = pal.top;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Side shade.
+  ctx.save();
+  ctx.globalAlpha = 0.32;
+  ctx.fillStyle = pal.topShade;
+  ctx.beginPath();
+  ctx.moveTo(-56, -246);
+  ctx.quadraticCurveTo(-72, -220, -62, -180);
+  ctx.lineTo(-50, -112);
+  ctx.lineTo(-22, -106);
+  ctx.lineTo(-22, -246);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Hood bunched on the upper back.
+  ctx.beginPath();
+  ctx.moveTo(-44, -250);
+  ctx.quadraticCurveTo(-50, -214, -28, -200);
+  ctx.quadraticCurveTo(0, -188, 28, -200);
+  ctx.quadraticCurveTo(50, -214, 44, -250);
+  ctx.closePath();
+  ctx.fillStyle = pal.topShade;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  line(ctx, 0, -244, 0, -202, pal.outline, 3);
+
+  // Yoke + hem seams.
+  line(ctx, -50, -164, 50, -164, pal.topShade, 4);
+  line(ctx, -48, -114, 48, -114, pal.outline, 4);
+  // Small woven tag under the hood.
+  fillRR(ctx, 18, -186, 14, 9, 2, pal.accent);
+  line(ctx, 22, -182, 28, -182, "#ffe9f2", 2);
+}
+
+function drawBlazerBackTorso(ctx: Ctx, pal: CharacterPalette) {
+  // Pencil skirt.
+  ctx.beginPath();
+  ctx.moveTo(-56, -134);
+  ctx.lineTo(56, -134);
+  ctx.quadraticCurveTo(66, -104, 66, -68);
+  ctx.quadraticCurveTo(0, -58, -66, -68);
+  ctx.quadraticCurveTo(-66, -104, -56, -134);
+  ctx.closePath();
+  ctx.fillStyle = pal.bottom;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  line(ctx, 0, -132, 0, -66, pal.bottomShade, 3);
+
+  // Tailored blazer back.
+  ctx.beginPath();
+  ctx.moveTo(-52, -250);
+  ctx.quadraticCurveTo(-68, -226, -58, -186);
+  ctx.quadraticCurveTo(-48, -150, -60, -112);
+  ctx.lineTo(-44, -112);
+  ctx.quadraticCurveTo(0, -104, 44, -112);
+  ctx.lineTo(60, -112);
+  ctx.quadraticCurveTo(48, -150, 58, -186);
+  ctx.quadraticCurveTo(68, -226, 52, -250);
+  ctx.quadraticCurveTo(0, -262, -52, -250);
+  ctx.closePath();
+  ctx.fillStyle = pal.top;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Side shade.
+  ctx.save();
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = pal.topShade;
+  ctx.beginPath();
+  ctx.moveTo(-52, -250);
+  ctx.lineTo(-26, -255);
+  ctx.lineTo(-24, -108);
+  ctx.lineTo(-44, -112);
+  ctx.lineTo(-60, -112);
+  ctx.lineTo(-58, -186);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Centre back seam + vent.
+  line(ctx, 0, -252, 0, -110, pal.topShade, 3);
+  line(ctx, 0, -132, 0, -108, pal.outline, 3);
+  // Half-belt.
+  shapeRR(ctx, -26, -166, 52, 9, 3, pal.topLight, pal.outline, 3);
+  fillEllipse(ctx, -20, -161.5, 3, 3, pal.accent);
+  fillEllipse(ctx, 20, -161.5, 3, 3, pal.accent);
+  // Collar.
+  line(ctx, -30, -250, 30, -250, pal.topLight, 5);
+}
+
+function drawBackHead(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  if (def.hair === "long") drawBackHeadLong(ctx, state, def);
+  else drawBackHeadShort(ctx, state, def);
+}
+
+function drawBackHeadShort(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  const pal = def.palette;
+  ctx.save();
+  ctx.translate(0, -270);
+  ctx.rotate(state.headTilt);
+  ctx.translate(0, 270);
+
+  // Neck under the hairline.
+  shapeRR(ctx, -14, -300, 28, 62, 8, pal.skin, pal.outline, 5);
+  ctx.save();
+  ctx.globalAlpha = 0.45;
+  fillEllipse(ctx, 0, -286, 12, 6, pal.skinShade);
+  ctx.restore();
+
+  // Ears peeking out either side of the hair.
+  shapeEllipse(ctx, -86, -326, 14, 19, pal.skin, pal.outline, 5);
+  shapeEllipse(ctx, 86, -326, 14, 19, pal.skin, pal.outline, 5);
+  fillEllipse(ctx, -86, -326, 6, 10, pal.skinShade);
+  fillEllipse(ctx, 86, -326, 6, 10, pal.skinShade);
+
+  // Full back-of-head hair with the same spiky silhouette as the front.
+  ctx.beginPath();
+  ctx.moveTo(-84, -330);
+  ctx.lineTo(-92, -368);
+  ctx.lineTo(-74, -378);
+  ctx.lineTo(-80, -410);
+  ctx.lineTo(-58, -402);
+  ctx.lineTo(-50, -434);
+  ctx.lineTo(-30, -418);
+  ctx.lineTo(-10, -446);
+  ctx.lineTo(10, -420);
+  ctx.lineTo(32, -438);
+  ctx.lineTo(48, -416);
+  ctx.lineTo(72, -428);
+  ctx.lineTo(70, -390);
+  ctx.lineTo(90, -384);
+  ctx.lineTo(84, -330);
+  ctx.quadraticCurveTo(82, -294, 54, -286);
+  // Nape tufts.
+  ctx.lineTo(42, -274);
+  ctx.lineTo(28, -288);
+  ctx.lineTo(12, -274);
+  ctx.lineTo(0, -290);
+  ctx.lineTo(-12, -274);
+  ctx.lineTo(-28, -288);
+  ctx.lineTo(-42, -274);
+  ctx.lineTo(-54, -286);
+  ctx.quadraticCurveTo(-82, -294, -84, -330);
+  ctx.closePath();
+  ctx.fillStyle = pal.hair;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Hair highlights + a centre crown swirl.
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  line(ctx, -54, -398, -38, -414, pal.hairHi, 4);
+  line(ctx, 36, -402, 48, -416, pal.hairHi, 4);
+  line(ctx, -30, -362, -12, -380, pal.hairHi, 4);
+  line(ctx, 18, -350, 40, -368, pal.hairHi, 4);
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = 0.8;
+  line(ctx, 2, -430, 2, -396, pal.hairHi, 3);
+  ctx.restore();
+
+  // Hair tie / hood shadow line at the nape.
+  line(ctx, -38, -292, 38, -292, pal.hairHi, 4);
+  ctx.restore();
+}
+
+function drawBackHeadLong(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  const pal = def.palette;
+  ctx.save();
+  ctx.translate(0, -270);
+  ctx.rotate(state.headTilt);
+  ctx.translate(0, 270);
+
+  // Neck.
+  shapeRR(ctx, -13, -300, 26, 56, 8, pal.skin, pal.outline, 5);
+
+  // Long hair curtain down the back.
+  const sway = Math.sin(state.t * 1.4) * 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-86, -356);
+  ctx.quadraticCurveTo(-104, -300, -96 + sway, -238);
+  ctx.quadraticCurveTo(-88 + sway, -200, -58 + sway, -194);
+  ctx.lineTo(-46, -180 + sway * 0.4);
+  ctx.lineTo(-28 + sway, -200);
+  ctx.lineTo(0, -188 + sway * 0.5);
+  ctx.lineTo(28 + sway, -200);
+  ctx.lineTo(48 + sway, -180);
+  ctx.lineTo(62 + sway, -196);
+  ctx.quadraticCurveTo(90 + sway, -204, 96 + sway, -242);
+  ctx.quadraticCurveTo(104, -300, 86, -356);
+  ctx.quadraticCurveTo(72, -430, 0, -436);
+  ctx.quadraticCurveTo(-72, -430, -86, -356);
+  ctx.closePath();
+  ctx.fillStyle = pal.hair;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Top volume highlight.
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  line(ctx, -46, -410, -22, -422, pal.hairHi, 4);
+  line(ctx, 18, -422, 44, -412, pal.hairHi, 4);
+  line(ctx, -66, -338, -72, -250, pal.hairHi, 4);
+  line(ctx, 64, -334, 72, -244, pal.hairHi, 4);
+  ctx.restore();
+  // Crown parting.
+  ctx.save();
+  ctx.globalAlpha = 0.8;
+  line(ctx, 0, -432, 0, -356, pal.hairHi, 3);
+  ctx.restore();
+
+  // Earrings peeking past the hair.
+  for (const side of [-1, 1] as const) {
+    shapeEllipse(ctx, side * 88, -252, 5, 6, pal.accent, pal.outline, 3);
+  }
   ctx.restore();
 }
 

@@ -1,18 +1,20 @@
 import { STAGE_H, STAGE_W } from "./constants";
 import { fillEllipse, hash, line, shapeRR, type Ctx } from "./draw";
+import { drawLeafLitter, drawLeaves, drawSnowfall, drawWindStreaks, type WeatherPreset } from "./weather";
 
 const FLOOR_Y = 640;
 
 /**
  * Cool-toned home office: night window, desk with a code monitor, shelf,
  * poster, rug and plant. Everything is drawn behind the family.
+ * Pass `weather` to animate the same weather outside the window.
  */
-export function drawHouseSet(ctx: Ctx, t: number, energy = 0) {
+export function drawHouseSet(ctx: Ctx, t: number, energy = 0, weather?: WeatherPreset) {
   const W = STAGE_W;
   const H = STAGE_H;
 
   drawWall(ctx, W, t, energy);
-  drawWindow(ctx, t);
+  drawWindow(ctx, t, weather);
   drawWallDecor(ctx, t, energy);
   drawFloor(ctx, W, H, t);
   drawRug(ctx, t);
@@ -61,7 +63,7 @@ function drawWall(ctx: Ctx, W: number, t: number, energy: number) {
   ctx.fillRect(sx - 90, 0, 180, 200);
 }
 
-function drawWindow(ctx: Ctx, t: number) {
+function drawWindow(ctx: Ctx, t: number, weather?: WeatherPreset) {
   const x = 30;
   const y = 126;
   const w = 172;
@@ -116,6 +118,22 @@ function drawWindow(ctx: Ctx, t: number) {
     }
     bx += bw + 2;
     i++;
+  }
+
+  // Same weather as outside, seen through the glass.
+  if (weather && weather !== "clear-night") {
+    const rect = { x, y, w, h };
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    if (weather === "snowy") drawSnowfall(ctx, t, rect, 22, { wind: 10, minSize: 1 });
+    else if (weather === "windy") drawWindStreaks(ctx, t, rect, 7, 0.22);
+    else if (weather === "autumn") {
+      drawLeaves(ctx, t, rect, 5, { wind: 22, swirl: 8, size: 0.75 });
+      drawLeafLitter(ctx, t, { x, y: y + h - 16, w, h: 16 }, 8, 3);
+    }
+    ctx.restore();
   }
 
   // Mullions.

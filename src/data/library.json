@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "stage": {
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "output": [1080, 1920],
+    "style": "hi-bit pixel art drawn at stage size, upscaled 2x nearest-neighbour; camera zooms by pixel-snapped blit"
+  },
+  "characters": [
+    {
+      "id": "geek",
+      "label": "Geek",
+      "desc": "Bearded presenter in dark hoodie. Front + back view, spin turn rig, desk typing gesture.",
+      "gestures": ["idle", "explain", "point", "shrug", "think", "adjust", "wave", "shock", "cheer", "type"],
+      "turnRig": true
+    },
+    {
+      "id": "female",
+      "label": "Geek Girl",
+      "desc": "Long-haired presenter in tailored teal blazer, no glasses. Front + back view, spin turn rig.",
+      "gestures": ["idle", "explain", "point", "shrug", "think", "adjust", "wave", "shock", "cheer", "type"],
+      "turnRig": true
+    },
+    {
+      "id": "baby",
+      "label": "Baby Geek",
+      "desc": "Crawls, sits and waves only. Never stands; no glasses.",
+      "modes": ["crawl", "sit", "wave"],
+      "turnRig": false
+    }
+  ],
+  "weather": [
+    { "id": "clear-night", "label": "Clear Night", "desc": "Deep navy sky, dense stars, full moon, fireflies, cool moonlight." },
+    { "id": "snowy", "label": "Snowy Night", "desc": "Pixel snowfall + drifts, snow caps on roof/awning/fence/trees, icicles, snowman, footprints." },
+    { "id": "windy", "label": "Windy Night", "desc": "Fast streaked clouds, gust lines, wind-bent trees, flying leaves, snapping flag and weathervane." },
+    { "id": "autumn", "label": "Autumn Dusk", "desc": "Orange/violet sunset, low sun, falling leaves + leaf drifts, pumpkins, warm foliage." }
+  ],
+  "sets": [
+    {
+      "id": "house-office",
+      "label": "Home Office",
+      "desc": "Cool-toned night study: desk with code monitor, weather-animated window, shelf, poster, rug, plant.",
+      "weather": "all",
+      "floorY": 640,
+      "charPos": [270, 700],
+      "module": "src/engine/houseSet.ts"
+    },
+    {
+      "id": "house-exterior",
+      "label": "House Exterior",
+      "desc": "Front porch with outward-swinging door leaf, glowing windows, path, trees, fence, mailbox, seasonal props. beforeDoor(ctx) draws a character inside the doorway before the leaf covers it. Door rect in HOUSE_DOOR.",
+      "weather": "all",
+      "floorY": 668,
+      "charPos": [270, 670],
+      "door": { "x": 226, "y": 458, "w": 88, "h": 210 },
+      "module": "src/sets/houseExterior.ts"
+    },
+    {
+      "id": "whiteboard-room",
+      "label": "Whiteboard Studio",
+      "desc": "Bright studio: big explainer whiteboard (flow chart, sticky notes, growing bar + line charts), daylight window, bookshelf, bunting, rug, plant.",
+      "weather": [],
+      "floorY": 660,
+      "charPos": [270, 700],
+      "module": "src/sets/whiteboardRoom.ts"
+    },
+    {
+      "id": "server-room",
+      "label": "Server Room",
+      "desc": "Data-centre aisle: two LED-blinking racks flanking a glowing core portal (space for a standing presenter), cable trays, grid floor, foreground cables.",
+      "weather": [],
+      "floorY": 640,
+      "charPos": [270, 700],
+      "module": "src/sets/serverRoom.ts"
+    },
+    {
+      "id": "cozy-kitchen",
+      "label": "Cozy Kitchen",
+      "desc": "Warm night kitchen: gingham-curtained weather window, steaming kettle on the range, farmhouse sink, open shelves, checkered floor, braided rug.",
+      "weather": "all",
+      "floorY": 656,
+      "charPos": [270, 716],
+      "module": "src/sets/cozyKitchen.ts"
+    }
+  ],
+  "cameraMoves": [
+    { "id": "door-push-in-ext", "desc": "Exterior wide -> push toward doorway", "keys": [[0, 270, 480, 1.0], [1.0, 270, 478, 1.05], [2.65, 270, 548, 2.44]] },
+    { "id": "door-push-in-int", "desc": "Interior reveal -> slow push toward desk", "keys": [[0, 270, 496, 1.07], [0.4, 270, 502, 1.1], [2.2, 270, 500, 1.2], [3.6, 270, 494, 1.26]] },
+    { "id": "door-pull-out-int", "desc": "Close on presenter -> pull back toward doorway", "keys": [[0, 270, 488, 1.36], [0.45, 270, 492, 1.32], [2.72, 270, 504, 1.11]] },
+    { "id": "door-zoom-out-ext", "desc": "At the door -> zoom out to wide exterior (impact shake on door slam)", "keys": [[0, 270, 532, 2.36], [0.14, 270, 532, 2.36], [2.62, 270, 480, 1.0]] },
+    { "id": "gallery-push-in", "desc": "Slow push in", "keys": [[0, 270, 480, 1.0], [2.2, 270, 512, 1.24]] },
+    { "id": "gallery-pan-up", "desc": "Gentle tilt up across the set", "keys": [[0, 276, 520, 1.08], [2.2, 268, 470, 1.12]] },
+    { "id": "gallery-punch-in", "desc": "Punch in on the portal", "keys": [[0, 270, 470, 1.0], [2.2, 270, 508, 1.22]] },
+    { "id": "gallery-pull-back", "desc": "Pull back to reveal the room", "keys": [[0, 284, 540, 1.22], [2.2, 270, 492, 1.0]] },
+    { "id": "gallery-drift", "desc": "Slow wide drift", "keys": [[0, 270, 500, 1.1], [2.2, 270, 520, 1.0]] }
+  ],
+  "shots": [
+    {
+      "id": "door-intro",
+      "module": "src/shots/door.ts",
+      "fn": "drawDoorIntro",
+      "signature": "(ctx, t, weather, kind?)",
+      "duration": 6.25,
+      "weather": "any",
+      "lineStart": 3.6,
+      "lineEnd": 5.07,
+      "cut": 2.65,
+      "turn": [3.05, 3.55],
+      "audio": "public/door/intro.wav",
+      "lipsync": "src/data/door-intro-lipsync.json",
+      "caption": "HEY THERE! COME ON IN!",
+      "accent": "COME ON IN",
+      "desc": "Exterior push-in while the door swings open -> warm flood -> interior: geek spins around from typing at desk with pixel swoosh, waves/explains the line, camera pushes in."
+    },
+    {
+      "id": "door-outro",
+      "module": "src/shots/door.ts",
+      "fn": "drawDoorOutro",
+      "signature": "(ctx, t, weather)",
+      "duration": 6.5,
+      "weather": "any",
+      "lineStart": 0.2,
+      "lineEnd": 2.49,
+      "cut": 2.72,
+      "doorClose": [3.0, 3.68],
+      "audio": "public/door/outro.wav",
+      "lipsync": "src/data/door-outro-lipsync.json",
+      "caption": "THANKS FOR WATCHING! SEE YOU NEXT TIME!",
+      "accent": "SEE YOU NEXT TIME",
+      "desc": "Presenter waves/explains -> pull back through the doorway -> exterior with door open and mini presenter waving in the doorway -> door shuts with shake -> zoom out to wide seasonal exterior."
+    }
+  ],
+  "api": {
+    "manifest": "src/data/library.json",
+    "sets": "src/sets/index.ts -> SETS, SET_IDS, getSet(id), drawSet(ctx, id, t, { energy?, weather?, door?, lightsOn?, beforeDoor? }), setSupportsWeather(id, weather)",
+    "camera": "src/engine/camera.ts -> CameraKey { t, x, y, zoom, rot?, ease? }, sampleCamera(keys, t), withShake(cam, t, amp, freq?), renderWorld(poolKey, drawFn), blitWorld(ctx, world, cam, bg?)",
+    "weather": "src/engine/weather.ts -> drawWeather(ctx, preset, t, rect, scale?), drawSnowfall, drawWindStreaks, drawLeaves, drawLeafLitter",
+    "characters": "src/engine/character.ts -> drawCharacter(ctx, state); state.turn 0=front..1=back animates the spin; gestures include 'type' for back-at-desk; baby uses babyMode 'crawl'|'sit'|'wave'",
+    "shots": "src/shots/door.ts -> drawDoorIntro(ctx, t, weather, kind?), drawDoorOutro(ctx, t, weather), getDoorIntroCaption / getDoorOutroCaption / getDoorCombinedCaption, DOOR_* timing constants",
+    "compositionPattern": "src/DoorDemo.tsx + src/SetGallery.tsx: 540x960 canvas drawn per frame, 1080x1920 AbsoluteFill, Press Start 2P via FontFace + delayRender, HUD/caption classes in src/styles.css"
+  },
+  "compositions": [
+    { "id": "GeekDemo", "file": "src/Demo.tsx", "frames": 261, "desc": "Original pipeline demo" },
+    { "id": "GeekFamily", "file": "src/Family.tsx", "frames": 297, "desc": "Geek family draft (geek, female, baby)" },
+    { "id": "GeekDoor", "file": "src/DoorDemo.tsx", "frames": 383, "weather": "snowy", "desc": "Door intro + outro, snowy default" },
+    { "id": "GeekDoorAutumn", "file": "src/DoorDemo.tsx", "frames": 383, "weather": "autumn", "desc": "Door intro + outro, autumn" },
+    { "id": "GeekDoorWindy", "file": "src/DoorDemo.tsx", "frames": 383, "weather": "windy", "desc": "Door intro + outro, windy" },
+    { "id": "GeekDoorClear", "file": "src/DoorDemo.tsx", "frames": 383, "weather": "clear-night", "desc": "Door intro + outro, clear night" },
+    { "id": "SetGallery", "file": "src/SetGallery.tsx", "frames": 330, "desc": "Background library gallery: all 5 sets with camera moves and cast" }
+  ]
+}

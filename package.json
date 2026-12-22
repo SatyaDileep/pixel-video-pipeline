@@ -10,6 +10,11 @@
     "render": "remotion render src/index.ts GeekDemo out/video.mp4",
     "render:demo": "remotion render src/index.ts GeekDemo out/demo.mp4",
     "render:family": "remotion render src/index.ts GeekFamily out/family-draft.mp4",
+    "render:door": "remotion render src/index.ts GeekDoor out/door-snowy.mp4",
+    "render:door:autumn": "remotion render src/index.ts GeekDoorAutumn out/door-autumn.mp4",
+    "render:door:windy": "remotion render src/index.ts GeekDoorWindy out/door-windy.mp4",
+    "render:door:clear": "remotion render src/index.ts GeekDoorClear out/door-clear.mp4",
+    "render:gallery": "remotion render src/index.ts SetGallery out/set-gallery.mp4",
     "still": "remotion still src/index.ts GeekDemo out/still.png",
     "voice": "python pipeline/voice.py",
     "lipsync": "python pipeline/lipsync.py"

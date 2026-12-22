@@ -31,6 +31,29 @@
   color: #ff7ab8;
 }
 
+.hud-scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 150px;
+  background: linear-gradient(rgba(5, 8, 20, 0.62), rgba(5, 8, 20, 0));
+  pointer-events: none;
+}
+
+.hud-sub {
+  position: absolute;
+  top: 96px;
+  left: 66px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 13px;
+  line-height: 1;
+  color: #ffe03c;
+  text-shadow: 2px 2px 0 #17111f;
+  opacity: 0.88;
+  pointer-events: none;
+}
+
 .hud-rec {
   display: flex;
   align-items: center;
@@ -85,4 +108,15 @@
 
 .caption-text .accent {
   color: #ffe03c;
+}
+
+.gallery-desc {
+  margin-top: 14px;
+  max-width: 800px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 12px;
+  line-height: 1.9;
+  color: #b9c8e8;
+  text-align: center;
+  text-shadow: 2px 2px 0 #17111f;
 }

@@ -1,6 +1,6 @@
 # geek-explainer
 
-Code-driven **hi-bit pixel-art explainer videos**: a small geeky character who walks, talks (Rhubarb lip sync), points, thinks and jumps around a set chosen to fit the script.
+Code-driven **hi-bit pixel-art explainer videos**: a small geeky cast that walks, talks (Rhubarb lip sync), points, thinks, turns around and steps through a set chosen to fit the script.
 
 **Locked direction**
 
@@ -11,35 +11,89 @@ Code-driven **hi-bit pixel-art explainer videos**: a small geeky character who w
 | Voice | Your own recorded voice (demo uses a local Piper placeholder to test sync) |
 | Scripts | I write the script/storyboard per idea as your agent; an LLM API hook comes later |
 
-## Status: Phase 0 + 1 done, family draft added
+## Status
 
-`out/demo.mp4` (8.7 s) is the character proof-of-concept:
+| Milestone | Composition(s) | Render | Length |
+|---|---|---|---|
+| Character + lip-sync demo | `GeekDemo` | `out/demo.mp4` | 8.7 s |
+| Geek family draft | `GeekFamily` | `out/family-draft.mp4` | 9.9 s |
+| **Dynamic door intro/outro + seasons + set library** | `GeekDoor`, `GeekDoorAutumn`, `GeekDoorWindy`, `GeekDoorClear`, `SetGallery` | `out/door-*.mp4`, `out/set-gallery.mp4` | 12.75 s / 11.0 s |
 
-- **Geek character rig** (`src/engine/character.ts`): messy hair, big glasses, orange hoodie, sneakers. Procedural idle breathing, blinks, eye look, brows, head tilt, walk cycle, squash-and-stretch jump with leg tuck, and 9 gestures (`idle`, `explain`, `point`, `shrug`, `think`, `adjust`, `wave`, `shock`, `cheer`).
+> All voice lines so far are draft Piper TTS so lip-sync and timing can be tested. The production path is your recorded WAV.
+
+### Original demo (`GeekDemo`, 8.7 s)
+
+- **Geek character rig** (`src/engine/character.ts`): messy hair, big glasses, orange hoodie, sneakers. Procedural idle breathing, blinks, eye look, brows, head tilt, walk cycle, squash-and-stretch jump with leg tuck, and gestures (`idle`, `explain`, `point`, `shrug`, `think`, `adjust`, `wave`, `shock`, `cheer`).
 - **Lip sync**: 9 mouth shapes driven by real Rhubarb cues in `src/data/demo-lipsync.json`.
 - **Set**: `void-grid` synthwave room with striped sun, deterministic stars, city skyline, rolling neon floor grid, floating code, scanlines, vignette, grain.
 - **pixelfx integration**: `ui/confetti` rendered through the real `patch-gg/pixelfx` engine and upscaled 2× to match the world.
 - **Captions + HUD** in Press Start 2P with accent words and safe margins.
 - **Audio**: demo VO at 1.2 s in the Remotion timeline.
 
-> The demo voice is `en_US-hfc_male-medium` from Piper, used only so lip-sync, captions and timing could be tested. The production path is your recorded WAV.
-
-### Draft: “geek family” (`out/family-draft.mp4`, 9.9 s)
+### Geek family draft (`GeekFamily`, 9.9 s)
 
 Draft script: “Hey guys, we have the geek family. We will start entertaining you based on the concepts that we have.”
 
 - **Character registry** (`CHARACTERS` in `src/engine/character.ts`): adults share one parameterized rig (palette, outfit, hair, glasses, build); `kind` on `CharacterState` selects the rig.
-  - `geek` — existing orange-hoodie geek (glasses, short spiky hair).
+  - `geek` — orange-hoodie geek (glasses, short spiky hair).
   - `female` — business-professional look: long side-swept hair, **no glasses**, tailored navy blazer with lapels/buttons, blouse, pencil skirt, low heels.
   - `baby` — big head, small onesie body, **no glasses**, modes `crawl` / `sit` / `wave` only (never stands), same Rhubarb mouth shapes scaled down.
-- **Home-office set** (`src/engine/houseSet.ts`): replaces `void-grid` with a cool night living room / workspace — moonlit window with skyline, LED ceiling strip, poster, shelf of books + pixel robot, centre desk with a scrolling code monitor (visible in the gap between the parents), drawers, keyboard, mug with steam, plant, rug and drifting dust.
-- **Choreography** (`src/engine/familyTimeline.ts`): geek walks in left (0.15–1.35 s), female walks in right (1.15–2.55 s), geek greets `wave → explain → point` (line at 1.55 s), female `explain → point → explain` (line at 3.95 s), baby crawls in right→left (4.9–6.4 s), sits, waves and delivers the punchline (line at 6.55 s), then the whole family holds a final pose and the video stops. Listeners blink, look at the speaker and tilt toward the baby.
-- **Mouth safety net**: `mouthFrom()` uses Rhubarb cues and falls back to a deterministic mouth cycle if any cue gap exists, so lip movement always plays while a clip is active.
-- **Draft audio**: three Piper clips in `public/family/` (`geek` male, `female` Amy, `baby` Amy pitch-shifted 1.28×) with matching `src/data/family-*-lipsync.json` cues. Swap in your recorded WAVs + re-run Rhubarb for production.
+- **Home-office set** (`src/engine/houseSet.ts`): cool night workspace — moonlit window with skyline, LED ceiling strip, poster, shelf of books + pixel robot, centre desk with a scrolling code monitor, drawers, keyboard, steaming mug, plant, rug and drifting dust.
+- **Choreography** (`src/engine/familyTimeline.ts`): geek walks in left, female walks in right, geek greets (`wave → explain → point`), female explains/points, baby crawls in, sits, waves and delivers the punchline while the parents turn/listen.
+- **Mouth safety net**: `mouthFrom()` uses Rhubarb cues and falls back to a deterministic mouth cycle if a cue gap exists.
 
-```bash
-npm run render:family  # writes out/family-draft.mp4
-```
+### Dynamic door shots, seasons and set library (new)
+
+**Camera rig** — `src/engine/camera.ts`
+
+- `Camera { x, y, zoom }` looks at a 540×960 offscreen **world** canvas rendered each frame, then `blitWorld` draws it through the camera with nearest-neighbour scaling and a pixel-snapped centre. Zoomed art stays chunky, and a steady shot never shimmers.
+- `CameraKey { t, x, y, zoom, ease? }` + `sampleCamera(keys, t)` drive push-ins, pans, pull-backs and punch-ins. `withShake(cam, t, amp, freq)` adds deterministic impact shake (used on the door slam).
+- `renderWorld(poolKey, drawFn)` reuses one scratch canvas per concurrent shot.
+
+**Back view + turn-around** — `src/engine/character.ts`
+
+- `CharacterState.turn`: `0` = facing camera, `1` = back to camera; values in between squash horizontally (`cos`) for a spin. Both adults (`geek`, `female`) have back-view torso/hair/head drawing.
+- New `"type"` gesture for the geek working at the monitor with his back turned. A pixel swoosh effect (arc + sparkles) plays during the spin.
+
+**Seasonal weather** — `src/engine/weather.ts`
+
+- `WeatherPreset = "clear-night" | "snowy" | "windy" | "autumn"`.
+- Discrete pixel-step effects (no blurry fades): `drawSnowfall` (wind drift + settle), `drawWindStreaks`, `drawLeaves`, `drawLeafLitter`, composed by `drawWeather(ctx, preset, t, rect, scale)`.
+- The same preset animates both the exterior and the interior windows for continuity (`drawHouseSet(ctx, t, energy, weather)`).
+
+**House exterior set** — `src/sets/houseExterior.ts`
+
+- `drawHouseExterior(ctx, t, { weather, door?, lightsOn?, beforeDoor? })`.
+- Full facade: roof + shingles, chimney with drifting smoke, attic + warm windows, porch windows, awning, posts, deck, steps, path, fence, mailbox, big trees, bushes, lamp/sconce, hanging flag, weathervane.
+- Seasonal dressing: snow caps/icicles/snowman/footprints (snowy), wind-bent trees + leaves + gust streaks + whipping vane (windy), pumpkins + warm foliage + leaf drifts + setting sun (autumn), fireflies + dense stars (clear-night).
+- **Animated door**: outward-swinging leaf anchored on the left whose width shrinks as it opens; `beforeDoor(ctx)` is drawn inside the lit doorway *before* the leaf, so a waving character is naturally covered as the door shuts. Door rect exported as `HOUSE_DOOR`.
+
+**Reusable shot templates** — `src/shots/door.ts`
+
+| Shot | Timing | Beats |
+|---|---|---|
+| `drawDoorIntro(ctx, t, weather, kind?)` | 6.25 s | Exterior wide → push in while the door opens (1.48–2.14 s) → warm flood (2.29–2.65 s) → interior reveal: geek typing with his back to us, spins around (3.05–3.55 s), waves/explains “Hey there! Come on in!” (3.6–5.07 s), camera drifts in |
+| `drawDoorOutro(ctx, t, weather)` | 6.5 s | Presenter waves/explains “Thanks for watching! See you next time!” (0.2–2.49 s) → pull back + warm flood → exterior zoomed on the door with a mini presenter waving inside the open doorway → door shuts (3.0–3.68 s) with camera shake → zoom out to wide seasonal exterior |
+
+- Both accept any `WeatherPreset`; captions, line times, cut times, and durations are exported (`DOOR_INTRO_*`, `DOOR_OUTRO_*`, `getDoor*Caption`).
+- `DoorDemo.tsx` plays intro then outro (12.75 s, 383 frames) and is registered four ways: `GeekDoor` (snowy), `GeekDoorAutumn`, `GeekDoorWindy`, `GeekDoorClear`.
+
+**Set library + manifest**
+
+- `src/data/library.json` is the compact, single-source manifest for future sessions: stage/output settings, characters + gestures, weather presets, sets (id, label, description, supported weather, floor line, suggested char position, module), camera moves with keys, shot templates with timings/audio/captions, composition list, and an `api` cheat-sheet of function signatures.
+- `src/sets/index.ts` loads `library.json`, attaches draw functions and exposes:
+  - `SETS`, `SET_IDS`, `getSet(id)`, `drawSet(ctx, id, t, { energy?, weather?, door?, lightsOn?, beforeDoor? })`, `setSupportsWeather(id, weather)`.
+- Registered sets:
+
+| id | Look | Weather-reactive |
+|---|---|---|
+| `house-office` | Cool night study with desk, code monitor, window, shelf, robot, plant | yes (window) |
+| `house-exterior` | Front porch, animated door, seasonal yard | yes (full scene) |
+| `whiteboard-room` | Bright studio: animated explainer whiteboard (flow boxes, sticky notes, growing bar chart, live line graph), daylight window, bookshelf, bunting, pendant lamps, rug, big plant | no (daylight) |
+| `server-room` | Data-centre aisle: two racks with blinking LEDs, glowing core portal behind the presenter position, cable trays, grid floor, foreground cables | no |
+| `cozy-kitchen` | Warm night kitchen: gingham-curtained weather window, steaming kettle + pot on the range, farmhouse sink, open shelves, checkered floor, braided rug | yes (window + light) |
+
+- `SetGallery` (`src/shots/gallery.ts` + `src/SetGallery.tsx`, 11 s) cycles all five sets with a camera move and cast moment each, rendering set labels/descriptions from the manifest.
 
 ## Run it
 
@@ -48,17 +102,21 @@ Requirements already installed on this machine: Node ≥ 18, npm, ffmpeg, Python
 ```bash
 cd F:\Coding\geek-explainer
 
-npm run studio        # interactive preview in Remotion Studio
-npm run typecheck     # tsc --noEmit
-npm run render:demo   # writes out/demo.mp4 (1080x1920, with audio)
-npm run render:family # writes out/family-draft.mp4 (geek family draft)
+npm run studio         # interactive preview in Remotion Studio
+npm run typecheck      # tsc --noEmit
+npm run render:demo    # out/demo.mp4
+npm run render:family  # out/family-draft.mp4
+npm run render:door    # out/door-snowy.mp4   (also :autumn, :windy, :clear)
+npm run render:gallery # out/set-gallery.mp4
 npm run still -- out/still.png --frame=75
 ```
 
-Preview the family draft in Studio by picking the `GeekFamily` composition, or render stills with:
+Stills for any composition/props:
 
 ```bash
-npx remotion still src/index.ts GeekFamily out/still.png --frame=204
+npx remotion still src/index.ts GeekDoor out/still.png --frame=132
+npx remotion still src/index.ts GeekDoorAutumn out/still.png --frame=12
+npx remotion still src/index.ts SetGallery out/still.png --frame=168
 ```
 
 `pixelfx` is installed from the local clone at `F:\Coding\pixelfx` via `"pixelfx": "file:../pixelfx"`.
@@ -70,40 +128,59 @@ geek-explainer/
 ├─ public/
 │  ├─ fonts/PressStart2P-Regular.ttf
 │  ├─ demo/               # demo audio.wav, dialog.txt, lipsync.json
-│  └─ family/             # draft clips: geek.wav, female.wav, baby.wav + Rhubarb json
+│  ├─ family/             # family draft clips: geek / female / baby wav + Rhubarb json
+│  └─ door/               # intro.wav, outro.wav + dialog + Rhubarb json
 ├─ src/
-│  ├─ Demo.tsx            # demo composition: canvas + captions + HUD + audio
-│  ├─ Family.tsx          # geek-family composition: 3 voice clips + captions
-│  ├─ Root.tsx            # GeekDemo + GeekFamily compositions
+│  ├─ Demo.tsx            # demo composition
+│  ├─ Family.tsx          # geek-family composition
+│  ├─ DoorDemo.tsx        # door intro+outro composition (weather prop)
+│  ├─ SetGallery.tsx      # background library gallery
+│  ├─ Root.tsx            # all registered compositions
 │  ├─ styles.css
-│  ├─ data/               # demo + family-{geek,female,baby} lipsync cues
-│  └─ engine/
-│     ├─ constants.ts     # stage/output sizes, fps
-│     ├─ types.ts         # MouthShape, Gesture, CharacterState, FamilyState, storyboard types
-│     ├─ draw.ts          # clamped math, rounded rects, capsules, IK solver, hash
-│     ├─ character.ts     # CHARACTERS registry: geek + female adult rig, baby rig
-│     ├─ set.ts           # drawVoidSet, screen overlay, spotlight, floor glow
-│     ├─ houseSet.ts      # drawHouseSet: cool home-office desk set
-│     ├─ pixelfx.ts       # draws pixelfx effects into the stage
-│     ├─ demoTimeline.ts  # time -> demo character state, captions, energy
-│     ├─ familyTimeline.ts# 3-character entrance/speech choreography
-│     ├─ demo.ts          # demo compositing order
-│     └─ family.ts        # family compositing order
+│  ├─ data/
+│  │  ├─ library.json     # ★ compact asset/shot/camera manifest
+│  │  └─ *-lipsync.json   # Rhubarb mouth cues
+│  ├─ engine/
+│  │  ├─ constants.ts     # stage/output sizes, fps
+│  │  ├─ types.ts         # MouthShape, Gesture, CharacterState (turn, kind…), captions
+│  │  ├─ draw.ts          # math/easing, rounded shapes, capsules, IK, hash
+│  │  ├─ character.ts     # cast rigs: geek, female (front/back/turn), baby
+│  │  ├─ camera.ts        # CameraKey, sampleCamera, withShake, renderWorld/blitWorld
+│  │  ├─ weather.ts       # snow / wind / leaves / weather presets
+│  │  ├─ houseSet.ts      # home office set (weather-aware window)
+│  │  ├─ set.ts           # synthwave void set, screen overlay
+│  │  ├─ pixelfx.ts       # pixelfx effects bridge
+│  │  ├─ demoTimeline.ts / demo.ts
+│  │  └─ familyTimeline.ts / family.ts
+│  ├─ shots/
+│  │  ├─ door.ts          # drawDoorIntro / drawDoorOutro (+ timings, captions)
+│  │  └─ gallery.ts       # gallery timeline + drawGallery
+│  └─ sets/
+│     ├─ index.ts         # registry: SETS, getSet, drawSet
+│     ├─ houseExterior.ts # porch + seasonal exterior + animated door
+│     ├─ whiteboardRoom.ts
+│     ├─ serverRoom.ts
+│     └─ cozyKitchen.ts
 └─ out/                   # renders (gitignored)
 ```
 
-## Next: Phase 2
+## Using the library (for future sessions)
 
-1. **Storyboard schema + script generator**
-   `idea.txt` or `script.md` → `script.md` + `storyboard.json` beats `{vo, onScreenText, set, palette, props, characters, actions, fx, sfx}`.
-2. **Your voice path**
-   Record `public/<slug>/audio.wav` → Rhubarb mouth cues + `faster-whisper` word timestamps → `timeline.json` (real durations, word-timed captions, action cue points). Then the same `GeekDemo` timeline logic reads that JSON instead of hardcoded demo times.
-3. **Set library**: `void-grid` and `house-desk` exist; add `desk`, `whiteboard`, `server-room`, `city-night`, `space`, `terminal`, `brain` as curated code-drawn sets with props.
-4. **Storyboard-driven `Explainer` composition** that renders any storyboard.
-5. **Packaging**: `out/<slug>/video.mp4`, `captions.srt`, `thumbnail.png`, `script.md`, `storyboard.json`.
-6. **QA gates**: hook length, duration, caption overflow, character off-stage, audio loudness, contact sheet per scene.
+1. Read `src/data/library.json` first — ids, timings, captions and signatures are all there.
+2. Compose a scene with `drawSet(ctx, id, t, opts)` + `drawCharacter(ctx, state)` (+ `sampleCamera` / `blitWorld` for camera moves), or reuse `drawDoorIntro` / `drawDoorOutro` directly.
+3. Copy the `DoorDemo.tsx` / `SetGallery.tsx` pattern for a new composition: `delayRender` + `FontFace` for Press Start 2P, a 540×960 `<canvas className="stage">` drawn per frame inside a 1080×1920 `AbsoluteFill`, HUD classes + `.caption-plate` from `src/styles.css`, `Sequence` for audio.
+4. Register new sets by adding a manifest entry + a drawer in `src/sets/index.ts`.
 
-## Recording your own voice (for Phase 2)
+## Next
+
+1. **Storyboard schema + script generator** — `idea.txt` or `script.md` → beats `{vo, onScreenText, set, weather, palette, props, characters, actions, camera, fx}`.
+2. **Your voice path** — record `public/<slug>/audio.wav` → Rhubarb mouth cues + word timestamps → timeline JSON.
+3. **More shots** — reusable `walk-in`, `point-at-board`, `desk-talking`, `weather-transition` templates built on the camera rig and set registry.
+4. **Storyboard-driven `Explainer` composition** that renders any storyboard from the manifest.
+5. **Packaging** — `out/<slug>/video.mp4`, `captions.srt`, `thumbnail.png`, `script.md`, `storyboard.json`.
+6. **QA gates** — hook length, duration, caption overflow, off-stage characters, loudness, contact sheets per scene.
+
+## Recording your own voice (for the production pass)
 
 - One WAV per video: **48 kHz mono 16-bit** (44.1 kHz stereo also works).
 - Read naturally; leave ~0.5 s of silence at the start and end. Pause briefly between sentences so captions split cleanly.
@@ -115,3 +192,4 @@ geek-explainer/
 - Rhubarb Lip Sync 1.14.0 by Daniel Wolf — MIT
 - Press Start 2P — SIL Open Font License
 - Remotion — free for individuals and companies up to 3 employees; see its license before commercial use by a larger company
+- Technique references for the camera/weather phase: `danieljan-design/noxe-pixel-engine` (pixel diorama weather/lighting) and `rhinoc/xprite-phase` (discrete phase-field weathering) — techniques reimplemented locally, no dependencies added

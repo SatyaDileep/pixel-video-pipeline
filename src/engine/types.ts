@@ -13,7 +13,8 @@ export type Gesture =
   | "adjust"
   | "wave"
   | "shock"
-  | "cheer";
+  | "cheer"
+  | "type";
 
 export interface CharacterState {
   x: number;
@@ -35,6 +36,12 @@ export interface CharacterState {
   lean: number;
   kind?: CharacterKind;
   babyMode?: BabyMode;
+  /**
+   * Spin amount: 0 = facing the camera, 1 = back to the camera.
+   * Values in between animate a spin (used for "turns around" beats).
+   * Only adults support the back view; babies ignore it.
+   */
+  turn?: number;
 }
 
 export interface LipCue {

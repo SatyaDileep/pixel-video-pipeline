@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "soundFile": "F:\\Coding\\geek-explainer\\public\\door\\outro.wav",
+    "duration": 2.29
+  },
+  "mouthCues": [
+    { "start": 0.00, "end": 0.05, "value": "X" },
+    { "start": 0.05, "end": 0.11, "value": "B" },
+    { "start": 0.11, "end": 0.16, "value": "C" },
+    { "start": 0.16, "end": 0.30, "value": "B" },
+    { "start": 0.30, "end": 0.37, "value": "G" },
+    { "start": 0.37, "end": 0.51, "value": "E" },
+    { "start": 0.51, "end": 0.58, "value": "F" },
+    { "start": 0.58, "end": 0.65, "value": "D" },
+    { "start": 0.65, "end": 1.00, "value": "B" },
+    { "start": 1.00, "end": 1.18, "value": "X" },
+    { "start": 1.18, "end": 1.36, "value": "B" },
+    { "start": 1.36, "end": 1.43, "value": "F" },
+    { "start": 1.43, "end": 1.57, "value": "C" },
+    { "start": 1.57, "end": 1.71, "value": "B" },
+    { "start": 1.71, "end": 1.92, "value": "C" },
+    { "start": 1.92, "end": 1.99, "value": "B" },
+    { "start": 1.99, "end": 2.18, "value": "A" },
+    { "start": 2.18, "end": 2.29, "value": "X" }
+  ]
+}
