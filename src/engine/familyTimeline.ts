@@ -3,6 +3,7 @@ import femaleJson from "../data/family-female-lipsync.json";
 import geekJson from "../data/family-geek-lipsync.json";
 import { FPS } from "./constants";
 import { clamp, easeInOut, smoothstep } from "./draw";
+import type { StageFormat } from "./format";
 import type {
   BabyMode,
   CaptionLine,
@@ -31,12 +32,46 @@ const TAIL = 0.74;
 export const FAMILY_DURATION = Number((BABY_LINE_END + TAIL).toFixed(2));
 export const FAMILY_FRAMES = Math.round(FAMILY_DURATION * FPS);
 
-const ADULT_Y = 700;
-const BABY_Y = 754;
+// ---------------------------------------------------------------------------
+// Per-format staging
+// ---------------------------------------------------------------------------
 
-const GEEK_X = 148;
-const FEMALE_X = 404;
-const BABY_X = 332;
+interface FamilySpot {
+  x: number;
+  /** Off-screen start position for the entrance walk/crawl. */
+  fromX: number;
+  scale: number;
+}
+
+interface FamilyLayout {
+  adultY: number;
+  babyY: number;
+  geek: FamilySpot;
+  female: FamilySpot;
+  baby: FamilySpot;
+}
+
+/**
+ * Portrait keeps the tall 9:16 trio close together at ~70% height; landscape
+ * spreads the same blocking across the 16:9 floor (geek left, baby centre,
+ * female right) with the adults seated on the floor line.
+ */
+const FAMILY_LAYOUTS: Record<StageFormat, FamilyLayout> = {
+  portrait: {
+    adultY: 700,
+    babyY: 754,
+    geek: { x: 148, fromX: -88, scale: 1 },
+    female: { x: 404, fromX: 632, scale: 0.98 },
+    baby: { x: 332, fromX: 686, scale: 1 },
+  },
+  landscape: {
+    adultY: 503,
+    babyY: 522,
+    geek: { x: 246, fromX: -90, scale: 0.67 },
+    female: { x: 718, fromX: 1050, scale: 0.66 },
+    baby: { x: 486, fromX: 1010, scale: 0.62 },
+  },
+};
 
 const BABY_ARRIVE = 6.4;
 const BABY_WAVE_END = 7.5;
@@ -61,22 +96,22 @@ const CAPTIONS: CaptionLine[] = [
 // Entrances
 // ---------------------------------------------------------------------------
 
-function geekX(t: number) {
-  if (t <= 0.15) return -88;
-  if (t >= 1.35) return GEEK_X;
-  return -88 + (GEEK_X + 88) * easeInOut((t - 0.15) / 1.2);
+function geekX(t: number, s: FamilySpot) {
+  if (t <= 0.15) return s.fromX;
+  if (t >= 1.35) return s.x;
+  return s.fromX + (s.x - s.fromX) * easeInOut((t - 0.15) / 1.2);
 }
 
-function femaleX(t: number) {
-  if (t <= 1.15) return 632;
-  if (t >= 2.55) return FEMALE_X;
-  return 632 - (632 - FEMALE_X) * easeInOut((t - 1.15) / 1.4);
+function femaleX(t: number, s: FamilySpot) {
+  if (t <= 1.15) return s.fromX;
+  if (t >= 2.55) return s.x;
+  return s.fromX - (s.fromX - s.x) * easeInOut((t - 1.15) / 1.4);
 }
 
-function babyX(t: number) {
-  if (t <= 4.9) return 686;
-  if (t >= BABY_ARRIVE) return BABY_X;
-  return 686 - (686 - BABY_X) * easeInOut((t - 4.9) / (BABY_ARRIVE - 4.9));
+function babyX(t: number, s: FamilySpot) {
+  if (t <= 4.9) return s.fromX;
+  if (t >= BABY_ARRIVE) return s.x;
+  return s.fromX - (s.fromX - s.x) * easeInOut((t - 4.9) / (BABY_ARRIVE - 4.9));
 }
 
 function speedOf(fn: (t: number) => number, t: number) {
@@ -110,9 +145,10 @@ function blinkAt(t: number, times: number[]) {
 // Characters
 // ---------------------------------------------------------------------------
 
-function geekState(t: number): CharacterState {
-  const x = geekX(t);
-  const speed = speedOf(geekX, t);
+function geekState(t: number, L: FamilyLayout): CharacterState {
+  const spot = L.geek;
+  const x = geekX(t, spot);
+  const speed = speedOf((tt) => geekX(tt, spot), t);
   const walkAmount = clamp(Math.abs(speed) / 70);
   const talking = t >= GEEK_LINE_START && t < GEEK_LINE_END;
   const femaleTalking = t >= FEMALE_LINE_START && t < FEMALE_LINE_END;
@@ -135,11 +171,11 @@ function geekState(t: number): CharacterState {
 
   return {
     x,
-    y: ADULT_Y,
-    scale: 1,
+    y: L.adultY,
+    scale: spot.scale,
     flip: 1,
     t,
-    walkPhase: x * 0.12,
+    walkPhase: x * 0.16,
     walkAmount,
     jumpT: null,
     gesture,
@@ -155,9 +191,10 @@ function geekState(t: number): CharacterState {
   };
 }
 
-function femaleState(t: number): CharacterState {
-  const x = femaleX(t);
-  const speed = speedOf(femaleX, t);
+function femaleState(t: number, L: FamilyLayout): CharacterState {
+  const spot = L.female;
+  const x = femaleX(t, spot);
+  const speed = speedOf((tt) => femaleX(tt, spot), t);
   const walkAmount = clamp(Math.abs(speed) / 70);
   const talking = t >= FEMALE_LINE_START && t < FEMALE_LINE_END;
   const geekTalking = t >= GEEK_LINE_START && t < GEEK_LINE_END;
@@ -176,11 +213,11 @@ function femaleState(t: number): CharacterState {
 
   return {
     x,
-    y: ADULT_Y,
-    scale: 0.98,
+    y: L.adultY,
+    scale: spot.scale,
     flip: -1,
     t,
-    walkPhase: x * 0.12,
+    walkPhase: x * 0.16,
     walkAmount,
     jumpT: null,
     gesture,
@@ -196,9 +233,10 @@ function femaleState(t: number): CharacterState {
   };
 }
 
-function babyState(t: number): CharacterState {
-  const x = babyX(t);
-  const speed = speedOf(babyX, t);
+function babyState(t: number, L: FamilyLayout): CharacterState {
+  const spot = L.baby;
+  const x = babyX(t, spot);
+  const speed = speedOf((tt) => babyX(tt, spot), t);
   // Wait off-screen sitting, then crawl in, then sit and wave on arrival.
   const crawling = t >= 4.9 && t < BABY_ARRIVE;
   const mode: BabyMode = t < 4.9 ? "sit" : crawling ? "crawl" : t < BABY_WAVE_END ? "wave" : "sit";
@@ -212,11 +250,11 @@ function babyState(t: number): CharacterState {
 
   return {
     x,
-    y: BABY_Y,
-    scale: 1,
+    y: L.babyY,
+    scale: spot.scale,
     flip: crawling ? -1 : 1,
     t,
-    walkPhase: x * 0.09,
+    walkPhase: x * 0.13,
     walkAmount: crawling ? clamp(Math.abs(speed) / 80) : 0,
     jumpT: null,
     gesture: "idle",
@@ -233,10 +271,11 @@ function babyState(t: number): CharacterState {
   };
 }
 
-export function getFamilyState(t: number): FamilyState {
-  const geek = geekState(t);
-  const female = femaleState(t);
-  const baby = babyState(t);
+export function getFamilyState(t: number, format: StageFormat = "portrait"): FamilyState {
+  const L = FAMILY_LAYOUTS[format];
+  const geek = geekState(t, L);
+  const female = femaleState(t, L);
+  const baby = babyState(t, L);
 
   const talking =
     (t >= GEEK_LINE_START && t < GEEK_LINE_END) ||

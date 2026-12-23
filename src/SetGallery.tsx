@@ -7,9 +7,10 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { OUTPUT_H, OUTPUT_W, STAGE_H, STAGE_W } from "./engine/constants";
+import { getFormat } from "./engine/format";
+import type { StageFormat } from "./engine/format";
 import type { WeatherPreset } from "./engine/weather";
-import { drawGallery, galleryAt, GALLERY_SEGMENTS } from "./shots/gallery";
+import { drawGallery, galleryAt, getGallerySegments } from "./shots/gallery";
 import { getSet, setSupportsWeather } from "./sets";
 import "./styles.css";
 
@@ -25,11 +26,16 @@ const WEATHER_LABEL: Record<WeatherPreset, string> = {
  * and a small cast moment. `drawSet` / `SETS` in src/sets drive everything;
  * set metadata comes from src/data/library.json.
  */
-export function SetGallery() {
+export interface SetGalleryProps {
+  format?: StageFormat;
+}
+
+export function SetGallery({ format = "portrait" }: SetGalleryProps) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { stageW, stageH, outputW, outputH } = getFormat(format);
 
   const [fontHandle] = useState(() => delayRender("Loading Press Start 2P"));
   useEffect(() => {
@@ -64,17 +70,20 @@ export function SetGallery() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
-    drawGallery(ctx, t);
-  }, [t]);
+    drawGallery(ctx, t, format);
+  }, [t, format]);
 
-  const { index, segment } = galleryAt(t);
+  const { index, segment } = galleryAt(t, format);
   const set = getSet(segment.set);
-  const total = GALLERY_SEGMENTS.length;
+  const total = getGallerySegments(format).length;
   const recOn = Math.floor(t * 2) % 2 === 0;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#050814", width: OUTPUT_W, height: OUTPUT_H }}>
-      <canvas ref={canvasRef} width={STAGE_W} height={STAGE_H} className="stage" />
+    <AbsoluteFill
+      className={format === "landscape" ? "landscape" : undefined}
+      style={{ backgroundColor: "#050814", width: outputW, height: outputH }}
+    >
+      <canvas ref={canvasRef} width={stageW} height={stageH} className="stage" />
       <div className="hud-scrim" />
 
       <div className="hud-top">
@@ -94,7 +103,7 @@ export function SetGallery() {
         // {segment.cameraLabel}
       </div>
 
-      <div className="caption-wrap">
+      <div className="caption-wrap gallery-wrap">
         <div className="caption-plate">
           <div className="caption-notch" />
           <div className="caption-text">

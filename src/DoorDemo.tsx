@@ -9,7 +9,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { OUTPUT_H, OUTPUT_W, STAGE_H, STAGE_W } from "./engine/constants";
+import type { StageFormat } from "./engine/format";
+import { getFormat } from "./engine/format";
 import type { WeatherPreset } from "./engine/weather";
 import {
   DOOR_INTRO_DURATION,
@@ -23,6 +24,7 @@ import "./styles.css";
 
 export interface DoorDemoProps {
   weather?: WeatherPreset;
+  format?: StageFormat;
 }
 
 const WEATHER_LABEL: Record<WeatherPreset, string> = {
@@ -50,12 +52,13 @@ function CaptionText({ text, accent }: { text: string; accent: string }) {
  * outro (wave goodbye, pull out through the door, door shuts on the wide
  * seasonal exterior). `weather` swaps the season/weather preset.
  */
-export function DoorDemo({ weather: weatherProp }: DoorDemoProps) {
+export function DoorDemo({ weather: weatherProp, format = "portrait" }: DoorDemoProps) {
   const weather: WeatherPreset = weatherProp ?? "snowy";
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { stageW, stageH, outputW, outputH } = getFormat(format);
 
   const [fontHandle] = useState(() => delayRender("Loading Press Start 2P"));
   useEffect(() => {
@@ -90,16 +93,19 @@ export function DoorDemo({ weather: weatherProp }: DoorDemoProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
-    if (t < DOOR_INTRO_DURATION) drawDoorIntro(ctx, t, weather);
-    else drawDoorOutro(ctx, t - DOOR_INTRO_DURATION, weather);
-  }, [t, weather]);
+    if (t < DOOR_INTRO_DURATION) drawDoorIntro(ctx, t, weather, "geek", format);
+    else drawDoorOutro(ctx, t - DOOR_INTRO_DURATION, weather, format);
+  }, [t, weather, format]);
 
   const caption = getDoorCombinedCaption(t);
   const recOn = Math.floor(t * 2) % 2 === 0;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#050814", width: OUTPUT_W, height: OUTPUT_H }}>
-      <canvas ref={canvasRef} width={STAGE_W} height={STAGE_H} className="stage" />
+    <AbsoluteFill
+      className={format === "landscape" ? "landscape" : undefined}
+      style={{ backgroundColor: "#050814", width: outputW, height: outputH }}
+    >
+      <canvas ref={canvasRef} width={stageW} height={stageH} className="stage" />
 
       <div className="hud-top">
         <div>

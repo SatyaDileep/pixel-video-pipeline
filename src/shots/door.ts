@@ -1,11 +1,12 @@
 import introJson from "../data/door-intro-lipsync.json";
 import outroJson from "../data/door-outro-lipsync.json";
-import { blitWorld, sampleCamera, withShake, type CameraKey } from "../engine/camera";
+import { blitWorld, renderWorld, sampleCamera, withShake, type CameraKey } from "../engine/camera";
 import { drawCharacter } from "../engine/character";
 import { FPS } from "../engine/constants";
 import { clamp, easeInOut, smoothstep, type Ctx } from "../engine/draw";
+import { getFormat, type StageFormat } from "../engine/format";
 import { drawHouseSet } from "../engine/houseSet";
-import { renderWorld } from "../engine/camera";
+import { drawHouseSetLandscape } from "../engine/houseSetLandscape";
 import type {
   CaptionLine,
   CharacterState,
@@ -15,14 +16,16 @@ import type {
 } from "../engine/types";
 import type { WeatherPreset } from "../engine/weather";
 import { HOUSE_DOOR, drawHouseExterior } from "../sets/houseExterior";
+import { HOUSE_DOOR_LANDSCAPE, drawHouseExteriorLandscape } from "../sets/houseExteriorLandscape";
 
 const introSync = introJson as LipSyncData;
 const outroSync = outroJson as LipSyncData;
 
 // ---------------------------------------------------------------------------
 // Reusable "door intro" and "door outro" shot timings.
-// Both templates accept any WeatherPreset; the voice lines are held in
-// public/door/ and the Rhubarb cues in src/data/door-*-lipsync.json.
+// Both templates accept any WeatherPreset and either stage format; the voice
+// lines are held in public/door/ and the Rhubarb cues in
+// src/data/door-*-lipsync.json.
 // ---------------------------------------------------------------------------
 
 export const DOOR_INTRO_LINE_START = 3.6;
@@ -44,8 +47,103 @@ export const DOOR_TOTAL_DURATION = Number((DOOR_INTRO_DURATION + DOOR_OUTRO_DURA
 export const DOOR_TOTAL_FRAMES = Math.round(DOOR_TOTAL_DURATION * FPS);
 
 const FLOOD_COLOR = "#ffe2ad";
-const ADULT_Y = 700;
-const CENTER_X = 270;
+
+// ---------------------------------------------------------------------------
+// Per-format staging: camera keys, presenter spot and doorway rect
+// ---------------------------------------------------------------------------
+
+interface DoorLayout {
+  centerX: number;
+  adultY: number;
+  adultScale: number;
+  introExtCamera: CameraKey[];
+  introIntCamera: CameraKey[];
+  outroIntCamera: CameraKey[];
+  outroExtCamera: CameraKey[];
+  doorwayGeek: { x: number; y: number; scale: number };
+  doorRect: { x: number; y: number; w: number; h: number };
+}
+
+const DOOR_LAYOUTS: Record<StageFormat, DoorLayout> = {
+  portrait: {
+    centerX: 270,
+    adultY: 700,
+    adultScale: 1,
+    introExtCamera: [
+      { t: 0, x: 270, y: 480, zoom: 1.0 },
+      { t: DOOR_INTRO_ENTER_START, x: 270, y: 478, zoom: 1.05, ease: easeInOut },
+      { t: DOOR_INTRO_CUT, x: 270, y: 548, zoom: 2.44, ease: easeInOut },
+    ],
+    introIntCamera: [
+      { t: 0, x: 270, y: 496, zoom: 1.07 },
+      { t: 0.4, x: 270, y: 502, zoom: 1.1, ease: easeInOut },
+      { t: 2.2, x: 270, y: 500, zoom: 1.2, ease: easeInOut },
+      { t: DOOR_INTRO_DURATION - DOOR_INTRO_CUT, x: 270, y: 494, zoom: 1.26, ease: easeInOut },
+    ],
+    outroIntCamera: [
+      { t: 0, x: 270, y: 488, zoom: 1.36 },
+      { t: 0.45, x: 270, y: 492, zoom: 1.32, ease: easeInOut },
+      { t: DOOR_OUTRO_CUT, x: 270, y: 504, zoom: 1.11, ease: easeInOut },
+    ],
+    outroExtCamera: [
+      { t: 0, x: 270, y: 532, zoom: 2.36 },
+      { t: 0.14, x: 270, y: 532, zoom: 2.36 },
+      { t: 2.62, x: 270, y: 480, zoom: 1.0, ease: easeInOut },
+      { t: DOOR_OUTRO_DURATION - DOOR_OUTRO_CUT, x: 270, y: 480, zoom: 1.0 },
+    ],
+    doorwayGeek: { x: 270, y: 670, scale: 0.42 },
+    doorRect: HOUSE_DOOR,
+  },
+  landscape: {
+    centerX: 480,
+    adultY: 505,
+    adultScale: 0.68,
+    introExtCamera: [
+      { t: 0, x: 480, y: 270, zoom: 1.0 },
+      { t: DOOR_INTRO_ENTER_START, x: 480, y: 270, zoom: 1.04, ease: easeInOut },
+      { t: DOOR_INTRO_CUT, x: 480, y: 383, zoom: 2.44, ease: easeInOut },
+    ],
+    introIntCamera: [
+      { t: 0, x: 480, y: 280, zoom: 1.04 },
+      { t: 0.4, x: 480, y: 288, zoom: 1.08, ease: easeInOut },
+      { t: 2.2, x: 480, y: 292, zoom: 1.14, ease: easeInOut },
+      { t: DOOR_INTRO_DURATION - DOOR_INTRO_CUT, x: 480, y: 298, zoom: 1.2, ease: easeInOut },
+    ],
+    outroIntCamera: [
+      { t: 0, x: 480, y: 296, zoom: 1.16 },
+      { t: 0.45, x: 480, y: 292, zoom: 1.13, ease: easeInOut },
+      { t: DOOR_OUTRO_CUT, x: 480, y: 282, zoom: 1.06, ease: easeInOut },
+    ],
+    outroExtCamera: [
+      { t: 0, x: 480, y: 383, zoom: 2.36 },
+      { t: 0.14, x: 480, y: 383, zoom: 2.36 },
+      { t: 2.62, x: 480, y: 270, zoom: 1.0, ease: easeInOut },
+      { t: DOOR_OUTRO_DURATION - DOOR_OUTRO_CUT, x: 480, y: 270, zoom: 1.0 },
+    ],
+    doorwayGeek: { x: 480, y: 451, scale: 0.28 },
+    doorRect: HOUSE_DOOR_LANDSCAPE,
+  },
+};
+
+function drawExteriorWorld(
+  ctx: Ctx,
+  t: number,
+  weather: WeatherPreset,
+  door: number,
+  beforeDoor: ((ctx: Ctx) => void) | undefined,
+  format: StageFormat,
+) {
+  if (format === "landscape") {
+    drawHouseExteriorLandscape(ctx, t, { weather, door, beforeDoor });
+  } else {
+    drawHouseExterior(ctx, t, { weather, door, beforeDoor });
+  }
+}
+
+function drawInteriorWorld(ctx: Ctx, t: number, energy: number, weather: WeatherPreset, format: StageFormat) {
+  if (format === "landscape") drawHouseSetLandscape(ctx, t, energy, weather);
+  else drawHouseSet(ctx, t, energy, weather);
+}
 
 // ---------------------------------------------------------------------------
 // Captions
@@ -107,13 +205,14 @@ function blinkAt(t: number, times: number[]) {
   return smoothstep(b);
 }
 
-function fillFlood(ctx: Ctx, alpha: number) {
+function fillFlood(ctx: Ctx, alpha: number, format: StageFormat) {
   if (alpha <= 0) return;
+  const { stageW, stageH } = getFormat(format);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = clamp(alpha);
   ctx.fillStyle = FLOOD_COLOR;
-  ctx.fillRect(0, 0, 540, 960);
+  ctx.fillRect(0, 0, stageW, stageH);
   ctx.restore();
 }
 
@@ -169,24 +268,12 @@ function drawFloorPool(ctx: Ctx, x: number, y: number, color: string, radius: nu
 // Door intro: exterior push-in -> doorway light -> geek at desk turns around
 // ---------------------------------------------------------------------------
 
-const INTRO_EXT_CAMERA: CameraKey[] = [
-  { t: 0, x: CENTER_X, y: 480, zoom: 1.0 },
-  { t: DOOR_INTRO_ENTER_START, x: CENTER_X, y: 478, zoom: 1.05, ease: easeInOut },
-  { t: DOOR_INTRO_CUT, x: CENTER_X, y: 548, zoom: 2.44, ease: easeInOut },
-];
-
-const INTRO_INT_CAMERA: CameraKey[] = [
-  { t: 0, x: CENTER_X, y: 496, zoom: 1.07 },
-  { t: 0.4, x: CENTER_X, y: 502, zoom: 1.1, ease: easeInOut },
-  { t: 2.2, x: CENTER_X, y: 500, zoom: 1.2, ease: easeInOut },
-  { t: DOOR_INTRO_DURATION - DOOR_INTRO_CUT, x: CENTER_X, y: 494, zoom: 1.26, ease: easeInOut },
-];
-
 function introDoorOpen(t: number) {
   return easeInOut(clamp((t - 1.48) / 0.66));
 }
 
-function introGeekState(t: number): CharacterState {
+function introGeekState(t: number, format: StageFormat): CharacterState {
+  const L = DOOR_LAYOUTS[format];
   const talking = t >= DOOR_INTRO_LINE_START && t < DOOR_INTRO_LINE_END;
   const turn = 1 - easeInOut(clamp((t - DOOR_INTRO_TURN_START) / (DOOR_INTRO_TURN_END - DOOR_INTRO_TURN_START)));
 
@@ -199,11 +286,10 @@ function introGeekState(t: number): CharacterState {
   // While his back is turned he is typing at the monitor.
   if (turn > 0.55) gesture = "type";
 
-  const spinU = clamp((t - DOOR_INTRO_TURN_START) / (DOOR_INTRO_TURN_END - DOOR_INTRO_TURN_START));
   return {
-    x: CENTER_X,
-    y: ADULT_Y,
-    scale: 1,
+    x: L.centerX,
+    y: L.adultY,
+    scale: L.adultScale,
     flip: 1,
     t,
     walkPhase: 0,
@@ -223,59 +309,66 @@ function introGeekState(t: number): CharacterState {
   };
 }
 
-export function drawDoorIntro(ctx: Ctx, t: number, weather: WeatherPreset, kind: "geek" | "female" = "geek") {
+export function drawDoorIntro(
+  ctx: Ctx,
+  t: number,
+  weather: WeatherPreset,
+  kind: "geek" | "female" = "geek",
+  format: StageFormat = "portrait",
+) {
+  const L = DOOR_LAYOUTS[format];
+  const { stageW, stageH } = getFormat(format);
+
   if (t < DOOR_INTRO_CUT) {
-    const cam = sampleCamera(INTRO_EXT_CAMERA, t);
+    const cam = sampleCamera(L.introExtCamera, t);
     const door = introDoorOpen(t);
-    const world = renderWorld("shot-door-intro-ext", (c) => {
-      drawHouseExterior(c, t, { weather, door });
-    });
-    blitWorld(ctx, world, cam, "#050814");
+    const world = renderWorld(
+      `shot-door-intro-ext-${format}`,
+      (c) => {
+        drawExteriorWorld(c, t, weather, door, undefined, format);
+      },
+      stageW,
+      stageH,
+    );
+    blitWorld(ctx, world, cam, "#050814", stageW, stageH);
 
     // The warm doorway light swells until it fills the frame.
     const flood = smoothstep(clamp((t - (DOOR_INTRO_CUT - 0.36)) / 0.36));
-    fillFlood(ctx, flood);
+    fillFlood(ctx, flood, format);
     return;
   }
 
   const local = t - DOOR_INTRO_CUT;
-  const cam = sampleCamera(INTRO_INT_CAMERA, local);
-  const geek = introGeekState(t);
+  const cam = sampleCamera(L.introIntCamera, local);
+  const geek = introGeekState(t, format);
   if (kind === "female") {
     geek.kind = "female";
-    geek.scale = 0.98;
+    geek.scale = L.adultScale * 0.98;
   }
-  const world = renderWorld("shot-door-intro-int", (c) => {
-    const energy = 0.34 + 0.16 * Math.sin(t * 2.1);
-    drawHouseSet(c, t, energy, weather);
-    drawFloorPool(c, geek.x, geek.y + 6, "rgba(120, 220, 255, 0.16)", 130);
-    drawCharacter(c, geek);
-    drawTurnSwoosh(c, geek.x, geek.y, geek.scale, geek.turn ?? 0);
-  });
-  blitWorld(ctx, world, cam, "#050814");
+  const world = renderWorld(
+    `shot-door-intro-int-${format}`,
+    (c) => {
+      const energy = 0.34 + 0.16 * Math.sin(t * 2.1);
+      drawInteriorWorld(c, t, energy, weather, format);
+      drawFloorPool(c, geek.x, geek.y + 6, "rgba(120, 220, 255, 0.16)", 130 * geek.scale);
+      drawCharacter(c, geek);
+      drawTurnSwoosh(c, geek.x, geek.y, geek.scale, geek.turn ?? 0);
+    },
+    stageW,
+    stageH,
+  );
+  blitWorld(ctx, world, cam, "#050814", stageW, stageH);
 
   const after = 1 - smoothstep(clamp(local / 0.4));
-  fillFlood(ctx, after);
+  fillFlood(ctx, after, format);
 }
 
 // ---------------------------------------------------------------------------
 // Door outro: wave goodbye -> pull back through the door -> door shuts, wide
 // ---------------------------------------------------------------------------
 
-const OUTRO_INT_CAMERA: CameraKey[] = [
-  { t: 0, x: CENTER_X, y: 488, zoom: 1.36 },
-  { t: 0.45, x: CENTER_X, y: 492, zoom: 1.32, ease: easeInOut },
-  { t: DOOR_OUTRO_CUT, x: CENTER_X, y: 504, zoom: 1.11, ease: easeInOut },
-];
-
-const OUTRO_EXT_CAMERA: CameraKey[] = [
-  { t: 0, x: CENTER_X, y: 532, zoom: 2.36 },
-  { t: 0.14, x: CENTER_X, y: 532, zoom: 2.36 },
-  { t: 2.62, x: CENTER_X, y: 480, zoom: 1.0, ease: easeInOut },
-  { t: DOOR_OUTRO_DURATION - DOOR_OUTRO_CUT, x: CENTER_X, y: 480, zoom: 1.0 },
-];
-
-function outroGeekState(t: number): CharacterState {
+function outroGeekState(t: number, format: StageFormat): CharacterState {
+  const L = DOOR_LAYOUTS[format];
   const talking = t >= DOOR_OUTRO_LINE_START && t < DOOR_OUTRO_LINE_END;
   let gesture: Gesture = "idle";
   if (t >= DOOR_OUTRO_LINE_START - 0.05 && t < 1.5) gesture = "wave";
@@ -283,9 +376,9 @@ function outroGeekState(t: number): CharacterState {
   else if (t >= 2.34 && t < DOOR_OUTRO_CUT + 0.1) gesture = "wave";
 
   return {
-    x: CENTER_X,
-    y: ADULT_Y,
-    scale: 1,
+    x: L.centerX,
+    y: L.adultY,
+    scale: L.adultScale,
     flip: 1,
     t,
     walkPhase: 0,
@@ -305,11 +398,12 @@ function outroGeekState(t: number): CharacterState {
 }
 
 /** The little geek waving from inside the doorway while the exterior door shuts. */
-function doorwayGeekState(t: number): CharacterState {
+function doorwayGeekState(t: number, format: StageFormat): CharacterState {
+  const spot = DOOR_LAYOUTS[format].doorwayGeek;
   return {
-    x: CENTER_X,
-    y: 670,
-    scale: 0.42,
+    x: spot.x,
+    y: spot.y,
+    scale: spot.scale,
     flip: 1,
     t,
     walkPhase: 0,
@@ -332,48 +426,64 @@ function outroDoorOpen(t: number) {
   return 1 - easeInOut(clamp((t - DOOR_OUTRO_DOOR_START) / (DOOR_OUTRO_DOOR_END - DOOR_OUTRO_DOOR_START)));
 }
 
-export function drawDoorOutro(ctx: Ctx, t: number, weather: WeatherPreset) {
+export function drawDoorOutro(ctx: Ctx, t: number, weather: WeatherPreset, format: StageFormat = "portrait") {
+  const L = DOOR_LAYOUTS[format];
+  const { stageW, stageH } = getFormat(format);
+
   if (t < DOOR_OUTRO_CUT) {
-    const cam = sampleCamera(OUTRO_INT_CAMERA, t);
-    const geek = outroGeekState(t);
-    const world = renderWorld("shot-door-outro-int", (c) => {
-      const energy = 0.36 + 0.18 * Math.sin(t * 2.2);
-      drawHouseSet(c, t, energy, weather);
-      drawFloorPool(c, geek.x, geek.y + 6, "rgba(120, 220, 255, 0.17)", 130);
-      drawCharacter(c, geek);
-    });
-    blitWorld(ctx, world, cam, "#050814");
+    const cam = sampleCamera(L.outroIntCamera, t);
+    const geek = outroGeekState(t, format);
+    const world = renderWorld(
+      `shot-door-outro-int-${format}`,
+      (c) => {
+        const energy = 0.36 + 0.18 * Math.sin(t * 2.2);
+        drawInteriorWorld(c, t, energy, weather, format);
+        drawFloorPool(c, geek.x, geek.y + 6, "rgba(120, 220, 255, 0.17)", 130 * geek.scale);
+        drawCharacter(c, geek);
+      },
+      stageW,
+      stageH,
+    );
+    blitWorld(ctx, world, cam, "#050814", stageW, stageH);
     const flood = smoothstep(clamp((t - (DOOR_OUTRO_CUT - 0.26)) / 0.26));
-    fillFlood(ctx, flood);
+    fillFlood(ctx, flood, format);
     return;
   }
 
   const local = t - DOOR_OUTRO_CUT;
-  let cam = sampleCamera(OUTRO_EXT_CAMERA, local);
+  let cam = sampleCamera(L.outroExtCamera, local);
   const sinceShut = t - DOOR_OUTRO_DOOR_END;
   if (sinceShut >= 0 && sinceShut < 0.26) {
     cam = withShake(cam, local, 2.8 * (1 - sinceShut / 0.26), 46);
   }
   const door = outroDoorOpen(t);
-  const geek = doorwayGeekState(t);
-  const D = HOUSE_DOOR;
+  const geek = doorwayGeekState(t, format);
+  const D = L.doorRect;
 
-  const world = renderWorld("shot-door-outro-ext", (c) => {
-    drawHouseExterior(c, t, {
-      weather,
-      door,
-      beforeDoor: (cc) => {
-        cc.save();
-        cc.beginPath();
-        cc.rect(D.x, D.y, D.w, D.h + 1);
-        cc.clip();
-        drawCharacter(cc, geek);
-        cc.restore();
-      },
-    });
-  });
-  blitWorld(ctx, world, cam, "#050814");
+  const world = renderWorld(
+    `shot-door-outro-ext-${format}`,
+    (c) => {
+      drawExteriorWorld(
+        c,
+        t,
+        weather,
+        door,
+        (cc) => {
+          cc.save();
+          cc.beginPath();
+          cc.rect(D.x, D.y, D.w, D.h + 1);
+          cc.clip();
+          drawCharacter(cc, geek);
+          cc.restore();
+        },
+        format,
+      );
+    },
+    stageW,
+    stageH,
+  );
+  blitWorld(ctx, world, cam, "#050814", stageW, stageH);
 
   const after = 1 - smoothstep(clamp(local / 0.42));
-  fillFlood(ctx, after);
+  fillFlood(ctx, after, format);
 }

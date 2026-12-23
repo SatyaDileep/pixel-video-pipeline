@@ -2,10 +2,11 @@ import { clamp, easeInOut, type Ctx } from "./draw";
 import { STAGE_H, STAGE_W } from "./constants";
 
 /**
- * 2D camera over a 540x960 "world" canvas. Camera x/y is the world point shown
- * at the centre of the stage; zoom > 1 magnifies world pixels. Worlds are always
- * rendered at stage resolution and blitted nearest-neighbour, so zooming keeps
- * chunky pixel-art pixels instead of showing smooth vector edges.
+ * 2D camera over a stage-sized "world" canvas (540x960 portrait, 960x540
+ * landscape). Camera x/y is the world point shown at the centre of the stage;
+ * zoom > 1 magnifies world pixels. Worlds are always rendered at stage
+ * resolution and blitted nearest-neighbour, so zooming keeps chunky pixel-art
+ * pixels instead of showing smooth vector edges.
  */
 export interface Camera {
   x: number;
@@ -66,7 +67,14 @@ export function withShake(cam: Camera, t: number, amp: number, freq = 42): Camer
  * Blit a world canvas through the camera onto the stage.
  * The centre is snapped to whole stage pixels so a steady shot never shimmers.
  */
-export function blitWorld(ctx: Ctx, world: HTMLCanvasElement, cam: Camera, background = "#05030b") {
+export function blitWorld(
+  ctx: Ctx,
+  world: HTMLCanvasElement,
+  cam: Camera,
+  background = "#05030b",
+  stageW = STAGE_W,
+  stageH = STAGE_H,
+) {
   const z = Math.max(0.01, cam.zoom);
   const cx = cam.snap === false ? cam.x : Math.round(cam.x * z) / z;
   const cy = cam.snap === false ? cam.y : Math.round(cam.y * z) / z;
@@ -76,9 +84,9 @@ export function blitWorld(ctx: Ctx, world: HTMLCanvasElement, cam: Camera, backg
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
   ctx.fillStyle = background;
-  ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+  ctx.fillRect(0, 0, stageW, stageH);
   ctx.imageSmoothingEnabled = false;
-  ctx.translate(STAGE_W / 2, STAGE_H / 2);
+  ctx.translate(stageW / 2, stageH / 2);
   if (cam.rot) ctx.rotate(cam.rot);
   ctx.scale(z, z);
   ctx.translate(-cx, -cy);
@@ -93,12 +101,13 @@ export function blitWorld(ctx: Ctx, world: HTMLCanvasElement, cam: Camera, backg
 const worlds = new Map<string, HTMLCanvasElement>();
 
 export function getWorld(id: string, w = STAGE_W, h = STAGE_H): HTMLCanvasElement {
-  let c = worlds.get(id);
+  const key = `${id}:${w}x${h}`;
+  let c = worlds.get(key);
   if (!c) {
     c = document.createElement("canvas");
     c.width = w;
     c.height = h;
-    worlds.set(id, c);
+    worlds.set(key, c);
   }
   return c;
 }

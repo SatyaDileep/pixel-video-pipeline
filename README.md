@@ -6,8 +6,8 @@ Code-driven **hi-bit pixel-art explainer videos**: a small geeky cast that walks
 
 | Choice | Decision |
 |---|---|
-| Look | Hi-bit pixel art, drawn on a 540×960 canvas, upscaled 2× nearest-neighbour |
-| Output | 9:16 vertical, 1080×1920, 30 fps, H.264 + AAC |
+| Look | Hi-bit pixel art drawn at stage size (portrait 540×960 / landscape 960×540), upscaled 2× nearest-neighbour |
+| Output | Dual format, 30 fps, H.264 + AAC: **9:16 vertical** 1080×1920 and **16:9 landscape** 1920×1080 |
 | Voice | Your own recorded voice (demo uses a local Piper placeholder to test sync) |
 | Scripts | I write the script/storyboard per idea as your agent; an LLM API hook comes later |
 
@@ -18,6 +18,7 @@ Code-driven **hi-bit pixel-art explainer videos**: a small geeky cast that walks
 | Character + lip-sync demo | `GeekDemo` | `out/demo.mp4` | 8.7 s |
 | Geek family draft | `GeekFamily` | `out/family-draft.mp4` | 9.9 s |
 | **Dynamic door intro/outro + seasons + set library** | `GeekDoor`, `GeekDoorAutumn`, `GeekDoorWindy`, `GeekDoorClear`, `SetGallery` | `out/door-*.mp4`, `out/set-gallery.mp4` | 12.75 s / 11.0 s |
+| **Landscape 16:9 native worlds** | `GeekDemoLandscape`, `GeekFamilyLandscape`, `GeekDoorLandscape`, `GeekDoorLandscapeAutumn`, `GeekDoorLandscapeWindy`, `GeekDoorLandscapeClear`, `SetGalleryLandscape` | `out/landscape/*.mp4` | same lengths |
 
 > All voice lines so far are draft Piper TTS so lip-sync and timing can be tested. The production path is your recorded WAV.
 
@@ -36,7 +37,7 @@ Draft script: “Hey guys, we have the geek family. We will start entertaining y
 
 - **Character registry** (`CHARACTERS` in `src/engine/character.ts`): adults share one parameterized rig (palette, outfit, hair, glasses, build); `kind` on `CharacterState` selects the rig.
   - `geek` — orange-hoodie geek (glasses, short spiky hair).
-  - `female` — business-professional look: long side-swept hair, **no glasses**, tailored navy blazer with lapels/buttons, blouse, pencil skirt, low heels.
+  - `female` — business-professional look: long hair with a gold hair clip, **no glasses**, cute/cool heart face with glossy amber eyes, tailored teal blazer with gold buttons + pink accents, blouse, pencil skirt, low heels.
   - `baby` — big head, small onesie body, **no glasses**, modes `crawl` / `sit` / `wave` only (never stands), same Rhubarb mouth shapes scaled down.
 - **Home-office set** (`src/engine/houseSet.ts`): cool night workspace — moonlit window with skyline, LED ceiling strip, poster, shelf of books + pixel robot, centre desk with a scrolling code monitor, drawers, keyboard, steaming mug, plant, rug and drifting dust.
 - **Choreography** (`src/engine/familyTimeline.ts`): geek walks in left, female walks in right, geek greets (`wave → explain → point`), female explains/points, baby crawls in, sits, waves and delivers the punchline while the parents turn/listen.
@@ -95,6 +96,24 @@ Draft script: “Hey guys, we have the geek family. We will start entertaining y
 
 - `SetGallery` (`src/shots/gallery.ts` + `src/SetGallery.tsx`, 11 s) cycles all five sets with a camera move and cast moment each, rendering set labels/descriptions from the manifest.
 
+### Dual format: portrait 9:16 + landscape 16:9 (new)
+
+Every shot and set is available in both orientations. The 16:9 versions are **native 960×540 worlds composed for the wide frame** — not crops, not letterboxed, not stretched portraits.
+
+- **Format API** — `src/engine/format.ts`: `StageFormat = "portrait" | "landscape"`, `FORMATS` / `getFormat(format)` → `{ stageW, stageH, outputW, outputH, aspect, label, scale }`. Portrait = 540×960 → 1080×1920, landscape = 960×540 → 1920×1080.
+- **Camera/blit** — `renderWorld(id, draw, w?, h?)`, `blitWorld(ctx, world, cam, bg?, stageW?, stageH?)` and `drawScreenOverlay(ctx, t, W?, H?)` take the stage size; camera keys supply their own `x, y, zoom` per format.
+- **Sets** — `drawSet(ctx, id, t, { ..., format })` dispatches to native landscape drawers; `getSetLayout(id, "landscape")` returns the landscape floor line, presenter spot and doorway rect from the manifest. `x, y` in camera keys are world points on the 960×540 stage:
+  - `src/engine/houseSetLandscape.ts` — window left, poster + shelf right, centred desk, rug + plant.
+  - `src/sets/houseExteriorLandscape.ts` — wide yard, flanking trees, centre house, animated door. Exports `HOUSE_DOOR_LANDSCAPE` and `EXTERIOR_LANDSCAPE_LAYOUT.doorway` (`{ x: 480, y: 451, scale: 0.28 }`).
+  - `src/sets/whiteboardRoomLandscape.ts` — daylight window left, wide explainer board centre, bookshelf + plant right.
+  - `src/sets/serverRoomLandscape.ts` — two racks flanking the glowing core portal.
+  - `src/sets/cozyKitchenLandscape.ts` — range/hood left, shelves centre, weather window + sink right, long braided rug.
+- **Door shots** — `drawDoorIntro(ctx, t, weather, kind?, format?)` and `drawDoorOutro(ctx, t, weather, format?)` pick per-format camera paths and presenter blocking (`DOOR_LAYOUTS`): landscape pushes straight into `HOUSE_DOOR_LANDSCAPE` and the mini doorway geek is clipped to that rect.
+- **Family / demo** — `getFamilyState(t, format?)` + `drawFamily(ctx, t, format?)`: landscape spreads geek (x≈246), baby (centre) and female (x≈718) across the floor line. `getDemoState(t, format?)` + `drawDemo(ctx, t, format?)` reposition the synthwave host, confetti and spotlight on the wider stage.
+- **Gallery** — `getGallerySegments(format)`, `galleryAt(t, format?)`, `drawGallery(ctx, t, format?)`: portrait and landscape each have their own five camera moves + cast blocking.
+- **Components** — `Demo.tsx`, `Family.tsx`, `DoorDemo.tsx`, `SetGallery.tsx` each take `format?: "portrait" | "landscape"` (default portrait); canvas = stage size, `AbsoluteFill` = output size, root gets class `landscape` in 16:9 so `styles.css` shrinks/re-anchors the HUD and caption plates. Landscape gallery uses a left-anchored info card so it never covers the cast.
+- **Manifest** — `src/data/library.json` now carries `formats`, `landscape` layout + weather for every set, landscape camera keys (`*-landscape`), `formats` on shots, and the full 14-composition list.
+
 ## Run it
 
 Requirements already installed on this machine: Node ≥ 18, npm, ffmpeg, Python 3.13, Rhubarb Lip Sync 1.14.0 at `F:\Coding\tools\rhubarb\Rhubarb-Lip-Sync-1.14.0-Windows\rhubarb.exe`.
@@ -109,6 +128,15 @@ npm run render:family  # out/family-draft.mp4
 npm run render:door    # out/door-snowy.mp4   (also :autumn, :windy, :clear)
 npm run render:gallery # out/set-gallery.mp4
 npm run still -- out/still.png --frame=75
+
+# landscape 16:9 (1920x1080) native worlds -> out/landscape/*.mp4
+npm run render:landscape             # GeekDemoLandscape
+npm run render:family:landscape      # GeekFamilyLandscape
+npm run render:door:landscape        # GeekDoorLandscape (snowy)
+npm run render:door:autumn:landscape # GeekDoorLandscapeAutumn
+npm run render:door:windy:landscape  # GeekDoorLandscapeWindy
+npm run render:door:clear:landscape  # GeekDoorLandscapeClear
+npm run render:gallery:landscape     # SetGalleryLandscape
 ```
 
 Stills for any composition/props:
@@ -117,6 +145,8 @@ Stills for any composition/props:
 npx remotion still src/index.ts GeekDoor out/still.png --frame=132
 npx remotion still src/index.ts GeekDoorAutumn out/still.png --frame=12
 npx remotion still src/index.ts SetGallery out/still.png --frame=168
+npx remotion still src/index.ts GeekDoorLandscape out/still-landscape.png --frame=132
+npx remotion still src/index.ts SetGalleryLandscape out/still-landscape.png --frame=168
 ```
 
 `pixelfx` is installed from the local clone at `F:\Coding\pixelfx` via `"pixelfx": "file:../pixelfx"`.
@@ -141,35 +171,38 @@ geek-explainer/
 │  │  ├─ library.json     # ★ compact asset/shot/camera manifest
 │  │  └─ *-lipsync.json   # Rhubarb mouth cues
 │  ├─ engine/
-│  │  ├─ constants.ts     # stage/output sizes, fps
+│  │  ├─ constants.ts     # portrait stage/output sizes, fps
+│  │  ├─ format.ts        # StageFormat, FORMATS, getFormat (portrait 9:16 / landscape 16:9)
 │  │  ├─ types.ts         # MouthShape, Gesture, CharacterState (turn, kind…), captions
 │  │  ├─ draw.ts          # math/easing, rounded shapes, capsules, IK, hash
 │  │  ├─ character.ts     # cast rigs: geek, female (front/back/turn), baby
-│  │  ├─ camera.ts        # CameraKey, sampleCamera, withShake, renderWorld/blitWorld
+│  │  ├─ camera.ts        # CameraKey, sampleCamera, withShake, renderWorld/blitWorld (stage-sized)
 │  │  ├─ weather.ts       # snow / wind / leaves / weather presets
-│  │  ├─ houseSet.ts      # home office set (weather-aware window)
-│  │  ├─ set.ts           # synthwave void set, screen overlay
-│  │  ├─ pixelfx.ts       # pixelfx effects bridge
+│  │  ├─ houseSet.ts      # home office set (weather-aware window), portrait
+│  │  ├─ houseSetLandscape.ts # home office recomposed for 960x540
+│  │  ├─ set.ts           # synthwave void set (format-aware), screen overlay
+│  │  ├─ pixelfx.ts       # pixelfx effects bridge (stage-sized confetti)
 │  │  ├─ demoTimeline.ts / demo.ts
 │  │  └─ familyTimeline.ts / family.ts
 │  ├─ shots/
-│  │  ├─ door.ts          # drawDoorIntro / drawDoorOutro (+ timings, captions)
-│  │  └─ gallery.ts       # gallery timeline + drawGallery
+│  │  ├─ door.ts          # drawDoorIntro / drawDoorOutro (+ timings, captions, per-format layouts)
+│  │  └─ gallery.ts       # gallery timeline + drawGallery (portrait + landscape segments)
 │  └─ sets/
-│     ├─ index.ts         # registry: SETS, getSet, drawSet
-│     ├─ houseExterior.ts # porch + seasonal exterior + animated door
-│     ├─ whiteboardRoom.ts
-│     ├─ serverRoom.ts
-│     └─ cozyKitchen.ts
+│     ├─ index.ts         # registry: SETS, getSet, getSetLayout, drawSet (format dispatch)
+│     ├─ houseExterior.ts # porch + seasonal exterior + animated door, portrait
+│     ├─ houseExteriorLandscape.ts # wide-yard exterior + HOUSE_DOOR_LANDSCAPE
+│     ├─ whiteboardRoom.ts / whiteboardRoomLandscape.ts
+│     ├─ serverRoom.ts / serverRoomLandscape.ts
+│     └─ cozyKitchen.ts / cozyKitchenLandscape.ts
 └─ out/                   # renders (gitignored)
 ```
 
 ## Using the library (for future sessions)
 
 1. Read `src/data/library.json` first — ids, timings, captions and signatures are all there.
-2. Compose a scene with `drawSet(ctx, id, t, opts)` + `drawCharacter(ctx, state)` (+ `sampleCamera` / `blitWorld` for camera moves), or reuse `drawDoorIntro` / `drawDoorOutro` directly.
-3. Copy the `DoorDemo.tsx` / `SetGallery.tsx` pattern for a new composition: `delayRender` + `FontFace` for Press Start 2P, a 540×960 `<canvas className="stage">` drawn per frame inside a 1080×1920 `AbsoluteFill`, HUD classes + `.caption-plate` from `src/styles.css`, `Sequence` for audio.
-4. Register new sets by adding a manifest entry + a drawer in `src/sets/index.ts`.
+2. Compose a scene with `drawSet(ctx, id, t, { ..., format })` + `drawCharacter(ctx, state)` (+ `sampleCamera` / `blitWorld` for camera moves), or reuse `drawDoorIntro` / `drawDoorOutro` directly.
+3. Copy the `DoorDemo.tsx` / `SetGallery.tsx` pattern for a new composition: `delayRender` + `FontFace` for Press Start 2P, a stage-sized `<canvas className="stage">` drawn per frame inside an output-sized `AbsoluteFill` (use `getFormat(format)` for both sizes and add the `landscape` root class for 16:9 HUD/caption overrides), `Sequence` for audio.
+4. Register new sets by adding a manifest entry (portrait + `landscape` layout) and a drawer in `src/sets/index.ts` (`DRAWERS` and `LANDSCAPE_DRAWERS`).
 
 ## Next
 

@@ -5,25 +5,36 @@ import type { Ctx } from "./draw";
 
 let off: HTMLCanvasElement | null = null;
 let offCtx: CanvasRenderingContext2D | null = null;
+let offW = 0;
+let offH = 0;
 
 /**
  * Draw a pixelfx effect over the stage. Effects render at 1x, so we draw into a
  * half-resolution buffer and upscale it 2x with smoothing off. That keeps the
- * effect's pixels the same size as the rest of the world.
+ * effect's pixels the same size as the rest of the world, in either format.
  */
-export function drawConfetti(ctx: Ctx, t: number, start: number, duration: number) {
+export function drawConfetti(
+  ctx: Ctx,
+  t: number,
+  start: number,
+  duration: number,
+  stageW: number = STAGE_W,
+  stageH: number = STAGE_H,
+) {
   const local = t - start;
   if (local < 0 || local > duration) return;
 
   const scale = 2;
-  const fw = Math.round(STAGE_W / scale);
-  const fh = Math.round(STAGE_H / scale);
+  const fw = Math.max(1, Math.round(stageW / scale));
+  const fh = Math.max(1, Math.round(stageH / scale));
 
-  if (!off) {
+  if (!off || offW !== fw || offH !== fh) {
     off = document.createElement("canvas");
     off.width = fw;
     off.height = fh;
     offCtx = off.getContext("2d");
+    offW = fw;
+    offH = fh;
   }
   if (!offCtx) return;
 
@@ -50,6 +61,6 @@ export function drawConfetti(ctx: Ctx, t: number, start: number, duration: numbe
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(off, 0, 0, fw, fh, 0, 0, STAGE_W, STAGE_H);
+  ctx.drawImage(off, 0, 0, fw, fh, 0, 0, stageW, stageH);
   ctx.restore();
 }

@@ -120,3 +120,96 @@
   text-align: center;
   text-shadow: 2px 2px 0 #17111f;
 }
+
+/* ---------------------------------------------------------------------------
+   Landscape (16:9, 1920x1080 output). Every component mounts with a
+   `landscape` class on its root AbsoluteFill when rendered in 16:9, so the
+   HUD and caption plates shrink and re-anchor for the wider, shorter frame.
+   --------------------------------------------------------------------------- */
+
+.landscape .hud-top {
+  top: 26px;
+  left: 44px;
+  right: 44px;
+  font-size: 15px;
+  text-shadow: 2px 2px 0 #17111f;
+}
+
+.landscape .hud-scrim {
+  height: 112px;
+  background: linear-gradient(
+    rgba(5, 8, 20, 0.74),
+    rgba(5, 8, 20, 0.4) 52%,
+    rgba(5, 8, 20, 0)
+  );
+}
+
+.landscape .hud-sub {
+  top: 52px;
+  left: 44px;
+  font-size: 11px;
+  text-shadow: 2px 2px 0 #17111f;
+}
+
+.landscape .hud-rec {
+  gap: 9px;
+}
+
+.landscape .rec-dot {
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 10px rgba(255, 61, 90, 0.9);
+}
+
+.landscape .caption-wrap {
+  left: 64px;
+  right: 64px;
+  bottom: 14px;
+}
+
+.landscape .caption-plate {
+  max-width: 1500px;
+  border-width: 3px;
+  box-shadow: 7px 7px 0 #ff2d6f;
+  padding: 10px 26px 9px;
+}
+
+.landscape .caption-notch {
+  top: -3px;
+  left: 20px;
+  width: 42px;
+  height: 6px;
+}
+
+.landscape .caption-text {
+  font-size: 20px;
+  line-height: 1.45;
+  text-shadow: 2px 2px 0 #17111f;
+}
+
+/* Gallery plate: a left-anchored info card so it never sits on the cast. */
+.landscape .gallery-wrap {
+  left: 44px;
+  right: auto;
+  bottom: 22px;
+  justify-content: flex-start;
+}
+
+.landscape .gallery-wrap .caption-plate {
+  max-width: 680px;
+  padding: 13px 22px 12px;
+}
+
+.landscape .gallery-wrap .caption-text {
+  font-size: 19px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.landscape .gallery-desc {
+  margin-top: 9px;
+  max-width: 620px;
+  font-size: 11px;
+  line-height: 1.75;
+  text-align: left;
+}

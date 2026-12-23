@@ -1,6 +1,7 @@
 import lipsyncJson from "../data/demo-lipsync.json";
 import { clamp, easeInOut, easeOut, smoothstep } from "./draw";
 import { FPS } from "./constants";
+import type { StageFormat } from "./format";
 import type { CaptionLine, CharacterState, DemoState, Gesture, LipSyncData, MouthShape } from "./types";
 
 const lipsync = lipsyncJson as LipSyncData;
@@ -18,7 +19,15 @@ const CAPTIONS: CaptionLine[] = [
   { start: 7.15, end: 8.55, text: "GEEK MODE: ON.", accent: "ON" },
 ];
 
-function xAt(t: number) {
+function xAt(t: number, format: StageFormat) {
+  if (format === "landscape") {
+    if (t < 1.2) return -100 + (480 + 100) * easeOut(t / 1.2);
+    if (t < 2.8) return 480;
+    if (t < 3.8) return 480 + 130 * easeInOut((t - 2.8) / 1);
+    if (t < 6.6) return 610;
+    if (t < 7.5) return 610 - 130 * easeInOut((t - 6.6) / 0.9);
+    return 480;
+  }
   if (t < 1.2) return -90 + (270 + 90) * easeOut(t / 1.2);
   if (t < 2.8) return 270;
   if (t < 3.8) return 270 + 80 * easeInOut((t - 2.8) / 1);
@@ -44,9 +53,9 @@ function mouthAt(t: number): MouthShape {
   return cue?.value ?? "X";
 }
 
-export function getDemoState(t: number): DemoState {
-  const x = xAt(t);
-  const speed = (xAt(t + 0.008) - xAt(t - 0.008)) / 0.016;
+export function getDemoState(t: number, format: StageFormat = "portrait"): DemoState {
+  const x = xAt(t, format);
+  const speed = (xAt(t + 0.008, format) - xAt(t - 0.008, format)) / 0.016;
   const jumpT = t >= 4.25 && t <= 5.1 ? clamp((t - 4.25) / 0.85) : null;
   const jumpAir = jumpT === null ? 0 : Math.sin(Math.PI * clamp((jumpT - 0.2) / 0.54));
 
@@ -74,13 +83,14 @@ export function getDemoState(t: number): DemoState {
             ? { x: 0, y: -0.2 }
             : { x: 0.08, y: 0 };
 
+  const landscape = format === "landscape";
   const character: CharacterState = {
     x,
-    y: 720,
-    scale: 1,
+    y: landscape ? 505 : 720,
+    scale: landscape ? 0.7 : 1,
     flip: t > 6.6 && t < 7.5 ? -1 : 1,
     t,
-    walkPhase: x * 0.12,
+    walkPhase: x * (landscape ? 0.17 : 0.12),
     walkAmount,
     jumpT,
     gesture,

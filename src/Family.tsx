@@ -9,8 +9,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { OUTPUT_H, OUTPUT_W, STAGE_H, STAGE_W } from "./engine/constants";
 import { drawFamily } from "./engine/family";
+import { getFormat, type StageFormat } from "./engine/format";
 import {
   BABY_LINE_START,
   FEMALE_LINE_START,
@@ -18,6 +18,10 @@ import {
   getFamilyState,
 } from "./engine/familyTimeline";
 import "./styles.css";
+
+export interface FamilyProps {
+  format?: StageFormat;
+}
 
 function CaptionText({ text, accent }: { text: string; accent: string }) {
   const i = text.indexOf(accent);
@@ -31,11 +35,12 @@ function CaptionText({ text, accent }: { text: string; accent: string }) {
   );
 }
 
-export function Family() {
+export function Family({ format = "portrait" }: FamilyProps) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { stageW, stageH, outputW, outputH } = getFormat(format);
 
   // Make sure the pixel font is ready before Remotion takes the frame.
   const [fontHandle] = useState(() => delayRender("Loading Press Start 2P"));
@@ -71,15 +76,18 @@ export function Family() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
-    drawFamily(ctx, t);
-  }, [t]);
+    drawFamily(ctx, t, format);
+  }, [t, format]);
 
-  const state = getFamilyState(t);
+  const state = getFamilyState(t, format);
   const recOn = Math.floor(t * 2) % 2 === 0;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#06030e", width: OUTPUT_W, height: OUTPUT_H }}>
-      <canvas ref={canvasRef} width={STAGE_W} height={STAGE_H} className="stage" />
+    <AbsoluteFill
+      className={format === "landscape" ? "landscape" : undefined}
+      style={{ backgroundColor: "#06030e", width: outputW, height: outputH }}
+    >
+      <canvas ref={canvasRef} width={stageW} height={stageH} className="stage" />
 
       <div className="hud-top">
         <div>

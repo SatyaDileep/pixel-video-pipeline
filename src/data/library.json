@@ -1,11 +1,27 @@
 {
-  "version": 1,
+  "version": 2,
   "stage": {
     "width": 540,
     "height": 960,
     "fps": 30,
     "output": [1080, 1920],
     "style": "hi-bit pixel art drawn at stage size, upscaled 2x nearest-neighbour; camera zooms by pixel-snapped blit"
+  },
+  "formats": {
+    "portrait": {
+      "label": "Vertical 9:16",
+      "aspect": "9:16",
+      "stage": [540, 960],
+      "output": [1080, 1920],
+      "scale": 2
+    },
+    "landscape": {
+      "label": "Landscape 16:9",
+      "aspect": "16:9",
+      "stage": [960, 540],
+      "output": [1920, 1080],
+      "scale": 2
+    }
   },
   "characters": [
     {
@@ -44,17 +60,25 @@
       "weather": "all",
       "floorY": 640,
       "charPos": [270, 700],
-      "module": "src/engine/houseSet.ts"
+      "landscape": { "floorY": 392, "charPos": [480, 505] },
+      "module": "src/engine/houseSet.ts",
+      "landscapeModule": "src/engine/houseSetLandscape.ts"
     },
     {
       "id": "house-exterior",
       "label": "House Exterior",
-      "desc": "Front porch with outward-swinging door leaf, glowing windows, path, trees, fence, mailbox, seasonal props. beforeDoor(ctx) draws a character inside the doorway before the leaf covers it. Door rect in HOUSE_DOOR.",
+      "desc": "Front porch with outward-swinging door leaf, glowing windows, path, trees, fence, mailbox, seasonal props. beforeDoor(ctx) draws a character inside the doorway before the leaf covers it. Door rect in HOUSE_DOOR (portrait) / HOUSE_DOOR_LANDSCAPE (landscape).",
       "weather": "all",
       "floorY": 668,
       "charPos": [270, 670],
       "door": { "x": 226, "y": 458, "w": 88, "h": 210 },
-      "module": "src/sets/houseExterior.ts"
+      "landscape": {
+        "floorY": 478,
+        "charPos": [480, 500],
+        "door": { "x": 446, "y": 316, "w": 68, "h": 134 }
+      },
+      "module": "src/sets/houseExterior.ts",
+      "landscapeModule": "src/sets/houseExteriorLandscape.ts"
     },
     {
       "id": "whiteboard-room",
@@ -63,7 +87,9 @@
       "weather": [],
       "floorY": 660,
       "charPos": [270, 700],
-      "module": "src/sets/whiteboardRoom.ts"
+      "landscape": { "floorY": 388, "charPos": [480, 505] },
+      "module": "src/sets/whiteboardRoom.ts",
+      "landscapeModule": "src/sets/whiteboardRoomLandscape.ts"
     },
     {
       "id": "server-room",
@@ -72,7 +98,9 @@
       "weather": [],
       "floorY": 640,
       "charPos": [270, 700],
-      "module": "src/sets/serverRoom.ts"
+      "landscape": { "floorY": 384, "charPos": [480, 505] },
+      "module": "src/sets/serverRoom.ts",
+      "landscapeModule": "src/sets/serverRoomLandscape.ts"
     },
     {
       "id": "cozy-kitchen",
@@ -81,26 +109,38 @@
       "weather": "all",
       "floorY": 656,
       "charPos": [270, 716],
-      "module": "src/sets/cozyKitchen.ts"
+      "landscape": { "floorY": 384, "charPos": [480, 512] },
+      "module": "src/sets/cozyKitchen.ts",
+      "landscapeModule": "src/sets/cozyKitchenLandscape.ts"
     }
   ],
   "cameraMoves": [
-    { "id": "door-push-in-ext", "desc": "Exterior wide -> push toward doorway", "keys": [[0, 270, 480, 1.0], [1.0, 270, 478, 1.05], [2.65, 270, 548, 2.44]] },
-    { "id": "door-push-in-int", "desc": "Interior reveal -> slow push toward desk", "keys": [[0, 270, 496, 1.07], [0.4, 270, 502, 1.1], [2.2, 270, 500, 1.2], [3.6, 270, 494, 1.26]] },
-    { "id": "door-pull-out-int", "desc": "Close on presenter -> pull back toward doorway", "keys": [[0, 270, 488, 1.36], [0.45, 270, 492, 1.32], [2.72, 270, 504, 1.11]] },
-    { "id": "door-zoom-out-ext", "desc": "At the door -> zoom out to wide exterior (impact shake on door slam)", "keys": [[0, 270, 532, 2.36], [0.14, 270, 532, 2.36], [2.62, 270, 480, 1.0]] },
-    { "id": "gallery-push-in", "desc": "Slow push in", "keys": [[0, 270, 480, 1.0], [2.2, 270, 512, 1.24]] },
-    { "id": "gallery-pan-up", "desc": "Gentle tilt up across the set", "keys": [[0, 276, 520, 1.08], [2.2, 268, 470, 1.12]] },
-    { "id": "gallery-punch-in", "desc": "Punch in on the portal", "keys": [[0, 270, 470, 1.0], [2.2, 270, 508, 1.22]] },
-    { "id": "gallery-pull-back", "desc": "Pull back to reveal the room", "keys": [[0, 284, 540, 1.22], [2.2, 270, 492, 1.0]] },
-    { "id": "gallery-drift", "desc": "Slow wide drift", "keys": [[0, 270, 500, 1.1], [2.2, 270, 520, 1.0]] }
+    { "id": "door-push-in-ext", "format": "portrait", "desc": "Exterior wide -> push toward doorway", "keys": [[0, 270, 480, 1.0], [1.0, 270, 478, 1.05], [2.65, 270, 548, 2.44]] },
+    { "id": "door-push-in-int", "format": "portrait", "desc": "Interior reveal -> slow push toward desk", "keys": [[0, 270, 496, 1.07], [0.4, 270, 502, 1.1], [2.2, 270, 500, 1.2], [3.6, 270, 494, 1.26]] },
+    { "id": "door-pull-out-int", "format": "portrait", "desc": "Close on presenter -> pull back toward doorway", "keys": [[0, 270, 488, 1.36], [0.45, 270, 492, 1.32], [2.72, 270, 504, 1.11]] },
+    { "id": "door-zoom-out-ext", "format": "portrait", "desc": "At the door -> zoom out to wide exterior (impact shake on door slam)", "keys": [[0, 270, 532, 2.36], [0.14, 270, 532, 2.36], [2.62, 270, 480, 1.0]] },
+    { "id": "door-push-in-ext-landscape", "format": "landscape", "desc": "Exterior wide -> push into doorway", "keys": [[0, 480, 270, 1.0], [1.0, 480, 270, 1.04], [2.65, 480, 383, 2.44]] },
+    { "id": "door-push-in-int-landscape", "format": "landscape", "desc": "Interior reveal -> slow push toward desk", "keys": [[0, 480, 280, 1.04], [0.4, 480, 288, 1.08], [2.2, 480, 292, 1.14], [3.6, 480, 298, 1.2]] },
+    { "id": "door-pull-out-int-landscape", "format": "landscape", "desc": "Close on presenter -> pull back toward doorway", "keys": [[0, 480, 296, 1.16], [0.45, 480, 292, 1.13], [2.72, 480, 282, 1.06]] },
+    { "id": "door-zoom-out-ext-landscape", "format": "landscape", "desc": "At the door -> zoom out to wide exterior (impact shake on door slam)", "keys": [[0, 480, 383, 2.36], [0.14, 480, 383, 2.36], [2.62, 480, 270, 1.0]] },
+    { "id": "gallery-push-in", "format": "portrait", "desc": "Slow push in", "keys": [[0, 270, 480, 1.0], [2.2, 270, 512, 1.24]] },
+    { "id": "gallery-pan-up", "format": "portrait", "desc": "Gentle tilt up across the set", "keys": [[0, 276, 520, 1.08], [2.2, 268, 470, 1.12]] },
+    { "id": "gallery-punch-in", "format": "portrait", "desc": "Punch in on the portal", "keys": [[0, 270, 470, 1.0], [2.2, 270, 508, 1.22]] },
+    { "id": "gallery-pull-back", "format": "portrait", "desc": "Pull back to reveal the room", "keys": [[0, 284, 540, 1.22], [2.2, 270, 492, 1.0]] },
+    { "id": "gallery-drift", "format": "portrait", "desc": "Slow wide drift", "keys": [[0, 270, 500, 1.1], [2.2, 270, 520, 1.0]] },
+    { "id": "gallery-push-in-landscape", "format": "landscape", "desc": "Slow push in", "keys": [[0, 480, 275, 1.0], [2.2, 480, 300, 1.16]] },
+    { "id": "gallery-pan-up-landscape", "format": "landscape", "desc": "Gentle tilt up across the set", "keys": [[0, 480, 286, 1.08], [2.2, 480, 270, 1.10]] },
+    { "id": "gallery-punch-in-landscape", "format": "landscape", "desc": "Punch in on the portal", "keys": [[0, 480, 274, 1.02], [2.2, 480, 302, 1.18]] },
+    { "id": "gallery-pull-back-landscape", "format": "landscape", "desc": "Pull back to reveal the room", "keys": [[0, 480, 300, 1.22], [2.2, 480, 286, 1.08]] },
+    { "id": "gallery-drift-landscape", "format": "landscape", "desc": "Slow wide drift", "keys": [[0, 480, 284, 1.12], [2.2, 480, 270, 1.0]] }
   ],
   "shots": [
     {
       "id": "door-intro",
       "module": "src/shots/door.ts",
       "fn": "drawDoorIntro",
-      "signature": "(ctx, t, weather, kind?)",
+      "signature": "(ctx, t, weather, kind?, format?)",
+      "formats": ["portrait", "landscape"],
       "duration": 6.25,
       "weather": "any",
       "lineStart": 3.6,
@@ -117,7 +157,8 @@
       "id": "door-outro",
       "module": "src/shots/door.ts",
       "fn": "drawDoorOutro",
-      "signature": "(ctx, t, weather)",
+      "signature": "(ctx, t, weather, format?)",
+      "formats": ["portrait", "landscape"],
       "duration": 6.5,
       "weather": "any",
       "lineStart": 0.2,
@@ -133,20 +174,29 @@
   ],
   "api": {
     "manifest": "src/data/library.json",
-    "sets": "src/sets/index.ts -> SETS, SET_IDS, getSet(id), drawSet(ctx, id, t, { energy?, weather?, door?, lightsOn?, beforeDoor? }), setSupportsWeather(id, weather)",
-    "camera": "src/engine/camera.ts -> CameraKey { t, x, y, zoom, rot?, ease? }, sampleCamera(keys, t), withShake(cam, t, amp, freq?), renderWorld(poolKey, drawFn), blitWorld(ctx, world, cam, bg?)",
+    "formats": "src/engine/format.ts -> StageFormat ('portrait' | 'landscape'), FORMATS, getFormat(format): { stageW, stageH, outputW, outputH, aspect, label }",
+    "sets": "src/sets/index.ts -> SETS, SET_IDS, getSet(id), getSetLayout(id, format), drawSet(ctx, id, t, { energy?, weather?, door?, lightsOn?, beforeDoor?, format? }), setSupportsWeather(id, weather)",
+    "camera": "src/engine/camera.ts -> CameraKey { t, x, y, zoom, rot?, ease? }, sampleCamera(keys, t), withShake(cam, t, amp, freq?), renderWorld(poolKey, drawFn, w?, h?), blitWorld(ctx, world, cam, bg?, stageW?, stageH?)",
     "weather": "src/engine/weather.ts -> drawWeather(ctx, preset, t, rect, scale?), drawSnowfall, drawWindStreaks, drawLeaves, drawLeafLitter",
     "characters": "src/engine/character.ts -> drawCharacter(ctx, state); state.turn 0=front..1=back animates the spin; gestures include 'type' for back-at-desk; baby uses babyMode 'crawl'|'sit'|'wave'",
-    "shots": "src/shots/door.ts -> drawDoorIntro(ctx, t, weather, kind?), drawDoorOutro(ctx, t, weather), getDoorIntroCaption / getDoorOutroCaption / getDoorCombinedCaption, DOOR_* timing constants",
-    "compositionPattern": "src/DoorDemo.tsx + src/SetGallery.tsx: 540x960 canvas drawn per frame, 1080x1920 AbsoluteFill, Press Start 2P via FontFace + delayRender, HUD/caption classes in src/styles.css"
+    "shots": "src/shots/door.ts -> drawDoorIntro(ctx, t, weather, kind?, format?), drawDoorOutro(ctx, t, weather, format?), getDoorIntroCaption / getDoorOutroCaption / getDoorCombinedCaption, DOOR_* timing constants; src/shots/gallery.ts -> drawGallery(ctx, t, format?), galleryAt(t, format?), GALLERY_SEGMENTS, GALLERY_SEGMENTS_LANDSCAPE, getGallerySegments(format)",
+    "family": "src/engine/familyTimeline.ts -> getFamilyState(t, format?), FAMILY_DURATION/FAMILY_FRAMES, line times; src/engine/family.ts -> drawFamily(ctx, t, format?); src/engine/demoTimeline.ts -> getDemoState(t, format?); src/engine/demo.ts -> drawDemo(ctx, t, format?)",
+    "compositionPattern": "src/Demo.tsx, src/Family.tsx, src/DoorDemo.tsx and src/SetGallery.tsx all accept a `format` prop ('portrait' default | 'landscape'): canvas is stageW x stageH, AbsoluteFill is outputW x outputH, the root gets class `landscape` in 16:9 (src/styles.css `.landscape ...` overrides shrink/re-anchor HUD + caption plates), Press Start 2P via FontFace + delayRender"
   },
   "compositions": [
-    { "id": "GeekDemo", "file": "src/Demo.tsx", "frames": 261, "desc": "Original pipeline demo" },
-    { "id": "GeekFamily", "file": "src/Family.tsx", "frames": 297, "desc": "Geek family draft (geek, female, baby)" },
-    { "id": "GeekDoor", "file": "src/DoorDemo.tsx", "frames": 383, "weather": "snowy", "desc": "Door intro + outro, snowy default" },
-    { "id": "GeekDoorAutumn", "file": "src/DoorDemo.tsx", "frames": 383, "weather": "autumn", "desc": "Door intro + outro, autumn" },
-    { "id": "GeekDoorWindy", "file": "src/DoorDemo.tsx", "frames": 383, "weather": "windy", "desc": "Door intro + outro, windy" },
-    { "id": "GeekDoorClear", "file": "src/DoorDemo.tsx", "frames": 383, "weather": "clear-night", "desc": "Door intro + outro, clear night" },
-    { "id": "SetGallery", "file": "src/SetGallery.tsx", "frames": 330, "desc": "Background library gallery: all 5 sets with camera moves and cast" }
+    { "id": "GeekDemo", "file": "src/Demo.tsx", "format": "portrait", "frames": 261, "desc": "Original pipeline demo" },
+    { "id": "GeekFamily", "file": "src/Family.tsx", "format": "portrait", "frames": 297, "desc": "Geek family draft (geek, female, baby)" },
+    { "id": "GeekDoor", "file": "src/DoorDemo.tsx", "format": "portrait", "frames": 383, "weather": "snowy", "desc": "Door intro + outro, snowy default" },
+    { "id": "GeekDoorAutumn", "file": "src/DoorDemo.tsx", "format": "portrait", "frames": 383, "weather": "autumn", "desc": "Door intro + outro, autumn" },
+    { "id": "GeekDoorWindy", "file": "src/DoorDemo.tsx", "format": "portrait", "frames": 383, "weather": "windy", "desc": "Door intro + outro, windy" },
+    { "id": "GeekDoorClear", "file": "src/DoorDemo.tsx", "format": "portrait", "frames": 383, "weather": "clear-night", "desc": "Door intro + outro, clear night" },
+    { "id": "SetGallery", "file": "src/SetGallery.tsx", "format": "portrait", "frames": 330, "desc": "Background library gallery: all 5 sets with camera moves and cast" },
+    { "id": "GeekDemoLandscape", "file": "src/Demo.tsx", "format": "landscape", "frames": 261, "desc": "Original pipeline demo, 16:9 native world" },
+    { "id": "GeekFamilyLandscape", "file": "src/Family.tsx", "format": "landscape", "frames": 297, "desc": "Geek family draft, 16:9 native world" },
+    { "id": "GeekDoorLandscape", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "snowy", "desc": "Door intro + outro, snowy, 16:9 native world" },
+    { "id": "GeekDoorLandscapeAutumn", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "autumn", "desc": "Door intro + outro, autumn, 16:9 native world" },
+    { "id": "GeekDoorLandscapeWindy", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "windy", "desc": "Door intro + outro, windy, 16:9 native world" },
+    { "id": "GeekDoorLandscapeClear", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "clear-night", "desc": "Door intro + outro, clear night, 16:9 native world" },
+    { "id": "SetGalleryLandscape", "file": "src/SetGallery.tsx", "format": "landscape", "frames": 330, "desc": "Background library gallery, 16:9 native worlds" }
   ]
 }

@@ -15,6 +15,13 @@
     "render:door:windy": "remotion render src/index.ts GeekDoorWindy out/door-windy.mp4",
     "render:door:clear": "remotion render src/index.ts GeekDoorClear out/door-clear.mp4",
     "render:gallery": "remotion render src/index.ts SetGallery out/set-gallery.mp4",
+    "render:landscape": "remotion render src/index.ts GeekDemoLandscape out/landscape/demo.mp4",
+    "render:family:landscape": "remotion render src/index.ts GeekFamilyLandscape out/landscape/family-draft.mp4",
+    "render:door:landscape": "remotion render src/index.ts GeekDoorLandscape out/landscape/door-snowy.mp4",
+    "render:door:autumn:landscape": "remotion render src/index.ts GeekDoorLandscapeAutumn out/landscape/door-autumn.mp4",
+    "render:door:windy:landscape": "remotion render src/index.ts GeekDoorLandscapeWindy out/landscape/door-windy.mp4",
+    "render:door:clear:landscape": "remotion render src/index.ts GeekDoorLandscapeClear out/landscape/door-clear.mp4",
+    "render:gallery:landscape": "remotion render src/index.ts SetGalleryLandscape out/landscape/set-gallery.mp4",
     "still": "remotion still src/index.ts GeekDemo out/still.png",
     "voice": "python pipeline/voice.py",
     "lipsync": "python pipeline/lipsync.py"
