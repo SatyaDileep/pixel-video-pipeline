@@ -20,6 +20,9 @@ export interface CharacterPalette {
   skinLight: string;
   hair: string;
   hairHi: string;
+  /** Iris colours for open (no-glasses) eyes: base + lower glow. */
+  iris: string;
+  irisLight: string;
   /** Hoodie / blazer / onesie. */
   top: string;
   topShade: string;
@@ -32,6 +35,8 @@ export interface CharacterPalette {
   shoe: string;
   shoeShade: string;
   accent: string;
+  /** Gold/brass hardware: buttons, pendant, earrings, hair clip. */
+  metal: string;
   lens: string;
   lensGlint: string;
   mouth: string;
@@ -70,6 +75,8 @@ export const CHARACTERS: Record<CharacterKind, CharacterDef> = {
       skinLight: "#ffddb9",
       hair: "#2a2038",
       hairHi: "#46305c",
+      iris: "#3a2a5a",
+      irisLight: "#6b53a0",
       top: "#ff9f1c",
       topShade: "#d97706",
       topLight: "#ffc14d",
@@ -79,6 +86,7 @@ export const CHARACTERS: Record<CharacterKind, CharacterDef> = {
       shoe: "#e9e7f2",
       shoeShade: "#b8b4c9",
       accent: "#ff3d81",
+      metal: "#ffd166",
       lens: "rgba(120, 235, 255, 0.16)",
       lensGlint: "#d6fbff",
       mouth: "#4a1d28",
@@ -92,29 +100,32 @@ export const CHARACTERS: Record<CharacterKind, CharacterDef> = {
     glasses: false,
     hair: "long",
     outfit: "blazer",
-    build: { shoulder: 54, arm: 25, hip: 24, thigh: 27, calf: 22, shadow: 76 },
+    build: { shoulder: 52, arm: 24, hip: 24, thigh: 26, calf: 21, shadow: 76 },
     palette: {
-      outline: "#14101f",
-      skin: "#f7c9a4",
-      skinShade: "#dd9a74",
-      skinLight: "#ffe2c6",
-      hair: "#3d241c",
-      hairHi: "#6b3d27",
-      top: "#2e4a7d",
-      topShade: "#1f3359",
-      topLight: "#4a6ba6",
-      shirt: "#f8f3ea",
-      bottom: "#222a46",
-      bottomShade: "#151a2e",
-      shoe: "#191622",
-      shoeShade: "#0f0d15",
-      accent: "#ff3d81",
+      outline: "#1a1028",
+      skin: "#ffd4b6",
+      skinShade: "#e9a17f",
+      skinLight: "#ffefe0",
+      hair: "#452331",
+      hairHi: "#8a4b60",
+      iris: "#c9782d",
+      irisLight: "#ffcf70",
+      top: "#1c7077",
+      topShade: "#124c58",
+      topLight: "#35a3a0",
+      shirt: "#fff4e4",
+      bottom: "#232a4a",
+      bottomShade: "#141832",
+      shoe: "#1a1530",
+      shoeShade: "#0e0b1c",
+      accent: "#ff4f93",
+      metal: "#ffd166",
       lens: "transparent",
       lensGlint: "transparent",
       mouth: "#5b1f2c",
       tongue: "#ef6f7f",
       teeth: "#fff7e9",
-      blush: "rgba(255, 110, 140, 0.3)",
+      blush: "rgba(255, 105, 140, 0.3)",
     },
   },
   baby: {
@@ -130,6 +141,8 @@ export const CHARACTERS: Record<CharacterKind, CharacterDef> = {
       skinLight: "#fff0dd",
       hair: "#7a4a2a",
       hairHi: "#a76b3e",
+      iris: "#6b3f22",
+      irisLight: "#b9793f",
       top: "#5fe0c8",
       topShade: "#37b39e",
       topLight: "#a8f5e5",
@@ -139,6 +152,7 @@ export const CHARACTERS: Record<CharacterKind, CharacterDef> = {
       shoe: "#ffb347",
       shoeShade: "#d98c26",
       accent: "#ff3d81",
+      metal: "#ffd166",
       lens: "transparent",
       lensGlint: "transparent",
       mouth: "#4a1d28",
@@ -407,11 +421,11 @@ function drawHoodieBackTorso(ctx: Ctx, pal: CharacterPalette) {
 function drawBlazerBackTorso(ctx: Ctx, pal: CharacterPalette) {
   // Pencil skirt.
   ctx.beginPath();
-  ctx.moveTo(-56, -134);
-  ctx.lineTo(56, -134);
-  ctx.quadraticCurveTo(66, -104, 66, -68);
-  ctx.quadraticCurveTo(0, -58, -66, -68);
-  ctx.quadraticCurveTo(-66, -104, -56, -134);
+  ctx.moveTo(-54, -136);
+  ctx.lineTo(54, -136);
+  ctx.quadraticCurveTo(64, -104, 68, -64);
+  ctx.quadraticCurveTo(0, -52, -68, -64);
+  ctx.quadraticCurveTo(-64, -104, -54, -136);
   ctx.closePath();
   ctx.fillStyle = pal.bottom;
   ctx.fill();
@@ -419,19 +433,32 @@ function drawBlazerBackTorso(ctx: Ctx, pal: CharacterPalette) {
   ctx.lineWidth = 6;
   ctx.lineJoin = "round";
   ctx.stroke();
-  line(ctx, 0, -132, 0, -66, pal.bottomShade, 3);
-
-  // Tailored blazer back.
+  ctx.save();
+  ctx.globalAlpha = 0.45;
+  ctx.fillStyle = pal.bottomShade;
   ctx.beginPath();
-  ctx.moveTo(-52, -250);
-  ctx.quadraticCurveTo(-68, -226, -58, -186);
-  ctx.quadraticCurveTo(-48, -150, -60, -112);
-  ctx.lineTo(-44, -112);
-  ctx.quadraticCurveTo(0, -104, 44, -112);
-  ctx.lineTo(60, -112);
-  ctx.quadraticCurveTo(48, -150, 58, -186);
-  ctx.quadraticCurveTo(68, -226, 52, -250);
-  ctx.quadraticCurveTo(0, -262, -52, -250);
+  ctx.moveTo(-54, -136);
+  ctx.lineTo(-22, -136);
+  ctx.lineTo(-28, -58);
+  ctx.lineTo(-68, -64);
+  ctx.quadraticCurveTo(-62, -100, -54, -136);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  line(ctx, 0, -132, 0, -60, pal.bottomShade, 3);
+  line(ctx, 0, -82, 0, -58, pal.outline, 3);
+
+  // Tailored blazer back: shoulders, nipped waist, flared hem.
+  ctx.beginPath();
+  ctx.moveTo(-50, -250);
+  ctx.quadraticCurveTo(-68, -224, -56, -190);
+  ctx.quadraticCurveTo(-46, -168, -48, -150);
+  ctx.quadraticCurveTo(-58, -128, -64, -110);
+  ctx.quadraticCurveTo(0, -96, 64, -110);
+  ctx.quadraticCurveTo(58, -128, 48, -150);
+  ctx.quadraticCurveTo(46, -168, 56, -190);
+  ctx.quadraticCurveTo(68, -224, 50, -250);
+  ctx.quadraticCurveTo(0, -264, -50, -250);
   ctx.closePath();
   ctx.fillStyle = pal.top;
   ctx.fill();
@@ -442,26 +469,32 @@ function drawBlazerBackTorso(ctx: Ctx, pal: CharacterPalette) {
 
   // Side shade.
   ctx.save();
-  ctx.globalAlpha = 0.3;
+  ctx.globalAlpha = 0.32;
   ctx.fillStyle = pal.topShade;
   ctx.beginPath();
-  ctx.moveTo(-52, -250);
-  ctx.lineTo(-26, -255);
-  ctx.lineTo(-24, -108);
-  ctx.lineTo(-44, -112);
-  ctx.lineTo(-60, -112);
-  ctx.lineTo(-58, -186);
+  ctx.moveTo(-50, -250);
+  ctx.lineTo(-26, -256);
+  ctx.lineTo(-22, -102);
+  ctx.lineTo(-62, -110);
+  ctx.quadraticCurveTo(-48, -140, -46, -170);
+  ctx.quadraticCurveTo(-66, -214, -50, -250);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
 
-  // Centre back seam + vent.
-  line(ctx, 0, -252, 0, -110, pal.topShade, 3);
-  line(ctx, 0, -132, 0, -108, pal.outline, 3);
-  // Half-belt.
-  shapeRR(ctx, -26, -166, 52, 9, 3, pal.topLight, pal.outline, 3);
-  fillEllipse(ctx, -20, -161.5, 3, 3, pal.accent);
-  fillEllipse(ctx, 20, -161.5, 3, 3, pal.accent);
+  // Shoulder highlights, centre back seam + vent.
+  line(ctx, -46, -244, -30, -248, pal.topLight, 4);
+  line(ctx, 46, -244, 30, -248, pal.topLight, 4);
+  line(ctx, 0, -252, 0, -100, pal.topShade, 3);
+  line(ctx, 0, -128, 0, -100, pal.outline, 3);
+  // Yoke seam.
+  line(ctx, -46, -214, 46, -214, pal.topShade, 2.5);
+  // Gold half-belt.
+  shapeRR(ctx, -28, -168, 56, 10, 4, pal.topLight, pal.outline, 3);
+  fillEllipse(ctx, -20, -163, 3.6, 3.6, pal.outline);
+  fillEllipse(ctx, -20, -163, 2.4, 2.4, pal.metal);
+  fillEllipse(ctx, 20, -163, 3.6, 3.6, pal.outline);
+  fillEllipse(ctx, 20, -163, 2.4, 2.4, pal.metal);
   // Collar.
   line(ctx, -30, -250, 30, -250, pal.topLight, 5);
 }
@@ -593,9 +626,17 @@ function drawBackHeadLong(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   line(ctx, 0, -432, 0, -356, pal.hairHi, 3);
   ctx.restore();
 
-  // Earrings peeking past the hair.
+  // Gold sparkle hair clip (same side as the front view).
+  drawHairClip(ctx, 60, -394, 12, pal);
+
+  // Gold-framed pink earrings peeking past the hair.
   for (const side of [-1, 1] as const) {
-    shapeEllipse(ctx, side * 88, -252, 5, 6, pal.accent, pal.outline, 3);
+    fillEllipse(ctx, side * 90, -250, 8, 8, pal.outline);
+    fillEllipse(ctx, side * 90, -250, 6, 6, pal.metal);
+    fillEllipse(ctx, side * 90, -250, 3.4, 3.4, pal.accent);
+    fillEllipse(ctx, side * 88.4, -252.2, 1.3, 1.3, "#fff4d8");
+    fillEllipse(ctx, side * 90, -238, 2.6, 3.4, pal.outline);
+    fillEllipse(ctx, side * 90, -238, 1.4, 1.9, pal.metal);
   }
   ctx.restore();
 }
@@ -727,13 +768,13 @@ function drawHoodieTorso(ctx: Ctx, pal: CharacterPalette) {
 }
 
 function drawBlazerTorso(ctx: Ctx, pal: CharacterPalette) {
-  // Pencil skirt.
+  // Pencil skirt with a little flare at the hem.
   ctx.beginPath();
-  ctx.moveTo(-56, -134);
-  ctx.lineTo(56, -134);
-  ctx.quadraticCurveTo(66, -104, 66, -68);
-  ctx.quadraticCurveTo(0, -58, -66, -68);
-  ctx.quadraticCurveTo(-66, -104, -56, -134);
+  ctx.moveTo(-54, -136);
+  ctx.lineTo(54, -136);
+  ctx.quadraticCurveTo(64, -104, 68, -64);
+  ctx.quadraticCurveTo(0, -52, -68, -64);
+  ctx.quadraticCurveTo(-64, -104, -54, -136);
   ctx.closePath();
   ctx.fillStyle = pal.bottom;
   ctx.fill();
@@ -743,29 +784,33 @@ function drawBlazerTorso(ctx: Ctx, pal: CharacterPalette) {
   ctx.stroke();
 
   ctx.save();
-  ctx.globalAlpha = 0.42;
+  ctx.globalAlpha = 0.45;
   ctx.fillStyle = pal.bottomShade;
   ctx.beginPath();
-  ctx.moveTo(-56, -134);
-  ctx.lineTo(-22, -134);
-  ctx.lineTo(-28, -64);
-  ctx.lineTo(-64, -68);
+  ctx.moveTo(-54, -136);
+  ctx.lineTo(-22, -136);
+  ctx.lineTo(-28, -58);
+  ctx.lineTo(-68, -64);
+  ctx.quadraticCurveTo(-62, -100, -54, -136);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
-  line(ctx, 8, -128, 10, -70, pal.bottomShade, 3);
+  // Skirt slit + crease.
+  line(ctx, 0, -118, 0, -60, pal.bottomShade, 3);
+  line(ctx, 36, -72, 42, -58, pal.bottomShade, 3);
+  fillEllipse(ctx, 0, -116, 3.6, 3.6, pal.metal);
 
-  // Tailored blazer body.
+  // Tailored double-breasted blazer: nipped waist, flared hem.
   ctx.beginPath();
-  ctx.moveTo(-52, -250);
-  ctx.quadraticCurveTo(-68, -226, -58, -186);
-  ctx.quadraticCurveTo(-48, -150, -60, -112);
-  ctx.lineTo(-44, -112);
-  ctx.quadraticCurveTo(0, -104, 44, -112);
-  ctx.lineTo(60, -112);
-  ctx.quadraticCurveTo(48, -150, 58, -186);
-  ctx.quadraticCurveTo(68, -226, 52, -250);
-  ctx.quadraticCurveTo(0, -262, -52, -250);
+  ctx.moveTo(-50, -250);
+  ctx.quadraticCurveTo(-68, -224, -56, -190);
+  ctx.quadraticCurveTo(-46, -168, -48, -150);
+  ctx.quadraticCurveTo(-58, -128, -64, -110);
+  ctx.quadraticCurveTo(0, -96, 64, -110);
+  ctx.quadraticCurveTo(58, -128, 48, -150);
+  ctx.quadraticCurveTo(46, -168, 56, -190);
+  ctx.quadraticCurveTo(68, -224, 50, -250);
+  ctx.quadraticCurveTo(0, -264, -50, -250);
   ctx.closePath();
   ctx.fillStyle = pal.top;
   ctx.fill();
@@ -774,61 +819,88 @@ function drawBlazerTorso(ctx: Ctx, pal: CharacterPalette) {
   ctx.lineJoin = "round";
   ctx.stroke();
 
-  // Side shade.
+  // Left-side shade.
   ctx.save();
-  ctx.globalAlpha = 0.32;
+  ctx.globalAlpha = 0.34;
   ctx.fillStyle = pal.topShade;
   ctx.beginPath();
-  ctx.moveTo(-52, -250);
-  ctx.lineTo(-28, -255);
-  ctx.lineTo(-25, -108);
-  ctx.lineTo(-44, -112);
-  ctx.lineTo(-60, -112);
-  ctx.lineTo(-58, -186);
+  ctx.moveTo(-50, -250);
+  ctx.lineTo(-26, -256);
+  ctx.lineTo(-22, -102);
+  ctx.lineTo(-62, -110);
+  ctx.quadraticCurveTo(-48, -140, -46, -170);
+  ctx.quadraticCurveTo(-66, -214, -50, -250);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
 
-  // Blouse V.
+  // Shoulder highlights.
+  line(ctx, -46, -244, -30, -248, pal.topLight, 4);
+  line(ctx, 46, -244, 30, -248, pal.topLight, 4);
+
+  // Blouse V-neck.
   ctx.beginPath();
-  ctx.moveTo(-18, -252);
-  ctx.lineTo(0, -196);
-  ctx.lineTo(18, -252);
+  ctx.moveTo(-19, -256);
+  ctx.lineTo(0, -190);
+  ctx.lineTo(19, -256);
   ctx.closePath();
   ctx.fillStyle = pal.shirt;
   ctx.fill();
   ctx.strokeStyle = pal.outline;
   ctx.lineWidth = 4;
+  ctx.lineJoin = "round";
   ctx.stroke();
+  // Collarbone hint in the blouse.
+  line(ctx, -7, -246, 0, -234, pal.skinShade, 2.5);
+  line(ctx, 7, -246, 0, -234, pal.skinShade, 2.5);
 
-  // Notched lapels.
-  for (const side of [-1, 1]) {
+  // Gold pendant on a thin chain.
+  line(ctx, -8, -254, 0, -226, pal.metal, 2.5);
+  line(ctx, 8, -254, 0, -226, pal.metal, 2.5);
+  fillEllipse(ctx, 0, -220, 6, 6.5, pal.outline);
+  fillEllipse(ctx, 0, -220, 4.6, 5.1, pal.metal);
+  fillEllipse(ctx, -1.4, -222, 1.6, 1.8, "#fff6d8");
+
+  // Wide notched lapels.
+  for (const side of [-1, 1] as const) {
     ctx.beginPath();
-    ctx.moveTo(side * 20, -252);
-    ctx.lineTo(side * 50, -234);
-    ctx.lineTo(side * 30, -196);
-    ctx.lineTo(side * 6, -196);
-    ctx.lineTo(side * 2, -208);
+    ctx.moveTo(side * 20, -256);
+    ctx.lineTo(side * 56, -236);
+    ctx.lineTo(side * 36, -212);
+    ctx.lineTo(side * 42, -202);
+    ctx.lineTo(side * 12, -186);
+    ctx.lineTo(side * 6, -198);
     ctx.closePath();
     ctx.fillStyle = side < 0 ? pal.top : pal.topLight;
     ctx.fill();
     ctx.strokeStyle = pal.outline;
     ctx.lineWidth = 4;
+    ctx.lineJoin = "round";
     ctx.stroke();
   }
 
-  // Center closure + buttons.
-  line(ctx, 0, -194, 0, -110, pal.outline, 3);
-  fillEllipse(ctx, 0, -172, 5.5, 5.5, pal.accent);
-  fillEllipse(ctx, 0, -146, 5.5, 5.5, pal.accent);
+  // Double-breasted closure: centre seam + two columns of gold buttons.
+  line(ctx, 0, -188, 0, -104, pal.outline, 3);
+  line(ctx, 22, -194, 20, -112, pal.topShade, 3);
+  for (const [bx, by] of [
+    [-16, -166],
+    [-16, -138],
+    [16, -166],
+    [16, -138],
+  ] as const) {
+    fillEllipse(ctx, bx, by, 6, 6, pal.outline);
+    fillEllipse(ctx, bx, by, 4.4, 4.4, pal.metal);
+    fillEllipse(ctx, bx - 1.2, by - 1.4, 1.4, 1.4, "#fff6d8");
+  }
 
-  // Pocket flaps.
-  line(ctx, -48, -148, -26, -144, pal.topLight, 4);
-  line(ctx, 48, -148, 26, -144, pal.topLight, 4);
+  // Pocket flaps with a hint of gold.
+  line(ctx, -58, -122, -36, -118, pal.topLight, 4);
+  line(ctx, 58, -122, 36, -118, pal.topLight, 4);
+  fillEllipse(ctx, -37, -118, 2.2, 2.2, pal.metal);
+  fillEllipse(ctx, 37, -118, 2.2, 2.2, pal.metal);
 
-  // Pendant.
-  fillEllipse(ctx, 0, -220, 4.5, 5.5, pal.accent);
-  fillEllipse(ctx, -1.5, -222, 1.6, 1.8, "#ffd6e6");
+  // Waist shaping seam.
+  line(ctx, -42, -142, 42, -142, pal.topShade, 2.5);
 }
 
 function drawHead(ctx: Ctx, state: CharacterState, def: CharacterDef) {
@@ -954,25 +1026,52 @@ function drawHeadShort(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   ctx.restore();
 }
 
+function drawHairClip(ctx: Ctx, x: number, y: number, r: number, pal: CharacterPalette) {
+  // Four-point sparkle clip: gold with a pink gem centre.
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.28);
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    const rad = i % 2 === 0 ? r : r * 0.4;
+    const px = Math.cos(a) * rad;
+    const py = Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = pal.metal;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 4;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  fillEllipse(ctx, 0, 0, r * 0.34, r * 0.34, pal.accent);
+  fillEllipse(ctx, -r * 0.12, -r * 0.14, r * 0.12, r * 0.12, "#ffffff");
+  ctx.restore();
+}
+
 function drawHeadLong(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   const pal = def.palette;
+  const t = state.t;
   ctx.save();
   ctx.translate(0, -270);
   ctx.rotate(state.headTilt);
   ctx.translate(0, 270);
 
   // Neck.
-  shapeRR(ctx, -13, -294, 26, 46, 8, pal.skin, pal.outline, 5);
+  shapeRR(ctx, -11, -294, 22, 48, 8, pal.skin, pal.outline, 5);
 
-  // Long hair falling over both shoulders.
+  // Long hair falling behind the shoulders.
   for (const side of [-1, 1] as const) {
-    const sway = Math.sin(state.t * 1.6 + side) * 3;
+    const sway = Math.sin(t * 1.6 + side * 0.8) * 3;
     ctx.beginPath();
-    ctx.moveTo(side * 78, -372);
-    ctx.quadraticCurveTo(side * 108, -336, side * 102 + sway, -262);
-    ctx.quadraticCurveTo(side * 100 + sway, -218, side * 70 + sway, -204);
-    ctx.quadraticCurveTo(side * 50 + sway, -206, side * 48, -244);
-    ctx.lineTo(side * 50, -322);
+    ctx.moveTo(side * 80, -374);
+    ctx.quadraticCurveTo(side * 112, -332, side * 104 + sway, -258);
+    ctx.quadraticCurveTo(side * 100 + sway, -214, side * 70 + sway, -200);
+    ctx.quadraticCurveTo(side * 48 + sway, -200, side * 46, -238);
+    ctx.lineTo(side * 46, -320);
     ctx.closePath();
     ctx.fillStyle = pal.hair;
     ctx.fill();
@@ -983,22 +1082,33 @@ function drawHeadLong(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   }
 
   // Crown volume.
-  shapeEllipse(ctx, 0, -360, 96, 88, pal.hair, pal.outline, 6);
+  shapeEllipse(ctx, 0, -362, 95, 86, pal.hair, pal.outline, 6);
 
-  // Face.
-  shapeEllipse(ctx, 0, -330, 74, 70, pal.skin, pal.outline, 6);
-  ctx.save();
-  ctx.globalAlpha = 0.2;
-  fillEllipse(ctx, 0, -300, 42, 15, pal.skinShade);
-  ctx.restore();
+  // Face: soft heart shape, full cheeks and a gently tapered chin.
+  ctx.beginPath();
+  ctx.moveTo(0, -398);
+  ctx.bezierCurveTo(44, -398, 72, -374, 72, -336);
+  ctx.bezierCurveTo(72, -300, 46, -270, 16, -264);
+  ctx.quadraticCurveTo(0, -261, -16, -264);
+  ctx.bezierCurveTo(-46, -270, -72, -300, -72, -336);
+  ctx.bezierCurveTo(-72, -374, -44, -398, 0, -398);
+  ctx.closePath();
+  ctx.fillStyle = pal.skin;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
 
   // Side locks framing the cheeks.
   for (const side of [-1, 1] as const) {
+    const sway = Math.sin(t * 1.5 + side * 0.6) * 2;
     ctx.beginPath();
-    ctx.moveTo(side * 84, -360);
-    ctx.quadraticCurveTo(side * 96, -310, side * 78, -260);
-    ctx.quadraticCurveTo(side * 60, -260, side * 60, -300);
-    ctx.lineTo(side * 62, -348);
+    ctx.moveTo(side * 82, -364);
+    ctx.quadraticCurveTo(side * 104, -316, side * 86 + sway, -264);
+    ctx.quadraticCurveTo(side * 78 + sway, -240, side * 64 + sway, -234);
+    ctx.quadraticCurveTo(side * 66, -274, side * 62, -304);
+    ctx.quadraticCurveTo(side * 60, -338, side * 66, -362);
     ctx.closePath();
     ctx.fillStyle = pal.hair;
     ctx.fill();
@@ -1006,17 +1116,22 @@ function drawHeadLong(ctx: Ctx, state: CharacterState, def: CharacterDef) {
     ctx.lineWidth = 5;
     ctx.lineJoin = "round";
     ctx.stroke();
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    line(ctx, side * 82, -338, side * 86 + sway * 0.5, -286, pal.hairHi, 4);
+    ctx.restore();
   }
 
-  // Side-swept bangs.
+  // Soft swept bangs with a smooth forehead edge (no sharp peak).
   ctx.beginPath();
-  ctx.moveTo(-80, -346);
-  ctx.quadraticCurveTo(-92, -412, -44, -424);
-  ctx.quadraticCurveTo(16, -440, 72, -412);
-  ctx.quadraticCurveTo(92, -394, 84, -356);
-  ctx.quadraticCurveTo(66, -380, 40, -382);
-  ctx.quadraticCurveTo(10, -382, -22, -392);
-  ctx.quadraticCurveTo(-54, -376, -80, -346);
+  ctx.moveTo(-86, -354);
+  ctx.quadraticCurveTo(-106, -414, -58, -438);
+  ctx.quadraticCurveTo(0, -460, 58, -438);
+  ctx.quadraticCurveTo(106, -414, 86, -354);
+  ctx.quadraticCurveTo(78, -386, 54, -397);
+  ctx.quadraticCurveTo(26, -408, -2, -400);
+  ctx.quadraticCurveTo(-34, -391, -58, -393);
+  ctx.quadraticCurveTo(-77, -395, -86, -354);
   ctx.closePath();
   ctx.fillStyle = pal.hair;
   ctx.fill();
@@ -1025,41 +1140,57 @@ function drawHeadLong(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   ctx.lineJoin = "round";
   ctx.stroke();
 
-  // Hair highlights.
+  // Sleek fringe highlights.
   ctx.save();
-  ctx.globalAlpha = 0.55;
-  line(ctx, -46, -410, -18, -418, pal.hairHi, 4);
-  line(ctx, 20, -416, 46, -408, pal.hairHi, 4);
-  line(ctx, -88, -330, -92, -286, pal.hairHi, 4);
-  line(ctx, 90, -334, 94, -290, pal.hairHi, 4);
+  ctx.globalAlpha = 0.65;
+  line(ctx, -46, -434, -62, -414, pal.hairHi, 4);
+  line(ctx, -62, -414, -68, -400, pal.hairHi, 3);
+  line(ctx, 40, -432, 56, -414, pal.hairHi, 4);
+  line(ctx, 56, -414, 62, -402, pal.hairHi, 3);
   ctx.restore();
 
-  // Earrings.
+  // Gold sparkle hair clip on the swept side.
+  drawHairClip(ctx, 60, -394, 12, pal);
+
+  // Gold-framed pink earrings with a tiny drop.
   for (const side of [-1, 1] as const) {
-    shapeEllipse(ctx, side * 82, -254, 5.5, 6.5, pal.accent, pal.outline, 3);
+    fillEllipse(ctx, side * 84, -250, 8.5, 8.5, pal.outline);
+    fillEllipse(ctx, side * 84, -250, 6.4, 6.4, pal.metal);
+    fillEllipse(ctx, side * 84, -250, 3.6, 3.6, pal.accent);
+    fillEllipse(ctx, side * 82.4, -252.4, 1.4, 1.4, "#fff4d8");
+    fillEllipse(ctx, side * 84, -238, 2.8, 3.6, pal.outline);
+    fillEllipse(ctx, side * 84, -238, 1.5, 2, pal.metal);
   }
 
-  // No glasses for the female character.
+  // Eyes: big glossy amber eyes, upper lashes, no glasses.
   drawOpenEyes(ctx, state, pal, true);
   drawBrows(ctx, state, pal, true);
 
-  // Nose.
+  // Tiny button nose.
   ctx.save();
-  ctx.globalAlpha = 0.75;
-  fillEllipse(ctx, 0, -316, 5, 6.5, pal.skinShade);
+  ctx.globalAlpha = 0.8;
+  fillEllipse(ctx, 0, -317, 3.4, 2.4, pal.skinShade);
   ctx.restore();
-  fillEllipse(ctx, -1.5, -313, 2, 2.8, pal.skinLight);
+  fillEllipse(ctx, -1, -318.4, 1.6, 1.2, pal.skinLight);
 
-  // Blush + a few freckles.
-  fillEllipse(ctx, -50, -308, 13, 6.5, pal.blush);
-  fillEllipse(ctx, 50, -308, 13, 6.5, pal.blush);
+  // Blush + freckles.
+  fillEllipse(ctx, -46, -305, 11.5, 5.5, pal.blush);
+  fillEllipse(ctx, 46, -305, 11.5, 5.5, pal.blush);
   ctx.save();
-  ctx.globalAlpha = 0.45;
-  fillEllipse(ctx, -46, -302, 2.4, 2.4, pal.skinShade);
-  fillEllipse(ctx, 46, -302, 2.4, 2.4, pal.skinShade);
+  ctx.globalAlpha = 0.4;
+  for (const [fx, fy] of [
+    [-51, -298],
+    [-44, -296],
+    [-57, -301],
+    [51, -298],
+    [44, -296],
+    [57, -301],
+  ] as const) {
+    fillEllipse(ctx, fx, fy, 1.5, 1.5, pal.skinShade);
+  }
   ctx.restore();
 
-  drawMouth(ctx, state.mouth, pal, 0.9);
+  drawMouth(ctx, state.mouth, pal, 0.82);
 
   ctx.restore();
 }
@@ -1094,35 +1225,83 @@ function drawEye(ctx: Ctx, cx: number, cy: number, state: CharacterState, pal: C
   ctx.restore();
 }
 
-/** Eyes without a frame: used by the female (eyelashes) and other no-glasses adults. */
+/** Eyes without a frame: glossy amber eyes with soft upper lashes (female / no-glasses adults). */
 function drawOpenEyes(ctx: Ctx, state: CharacterState, pal: CharacterPalette, lashes: boolean) {
-  const open = 1 - state.blink;
   for (const side of [-1, 1] as const) {
-    const cx = side * 36;
+    const cx = side * 34;
+    const cy = -340;
     ctx.save();
-    ctx.translate(cx, -342);
+    ctx.translate(cx, cy);
     ctx.scale(1, 1 - state.blink * 0.94);
-    shapeEllipse(ctx, 0, 0, 15, 12, pal.shirt, pal.outline, 3);
-    const px = state.lookX * 5.5;
-    const py = state.lookY * 4;
-    fillEllipse(ctx, px, py, 7, 8.5, pal.outline);
-    fillEllipse(ctx, px + 2.4, py - 2.8, 2.2, 2.2, "#ffffff");
+
+    // Sclera with a soft outline.
+    shapeEllipse(ctx, 0, 0, 17, 18, pal.shirt, pal.outline, 3);
+
+    // Iris + pupil, clipped to the sclera.
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 15.5, 16.5, 0, 0, Math.PI * 2);
+    ctx.clip();
+    const px = state.lookX * 5;
+    const py = state.lookY * 4 + 1;
+    fillEllipse(ctx, px, py, 12.5, 14.5, pal.iris);
+    // Warm lower glow.
+    fillEllipse(ctx, px, py + 6, 8.5, 7, pal.irisLight);
+    // Pupil.
+    fillEllipse(ctx, px, py - 1.5, 6, 7.4, "#241220");
+    // Upper-lid shadow across the top of the iris.
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    fillEllipse(ctx, px, py - 13, 14, 6.5, "#1a1028");
     ctx.restore();
+    // Highlights.
+    fillEllipse(ctx, px - 4.6, py - 6.4, 4.2, 4.7, "#ffffff");
+    fillEllipse(ctx, px + 4.6, py + 5.2, 2.2, 2.2, "rgba(255,255,255,0.9)");
+    fillEllipse(ctx, px + 6.4, py - 5.4, 1.3, 1.3, "rgba(255,255,255,0.75)");
+    ctx.restore();
+
     if (lashes) {
-      line(ctx, cx + side * 8, -342 - 11 * open, cx + side * 20, -342 - 15 * open, pal.outline, 4);
+      // Thick upper lash line with an upturned outer flick.
+      ctx.beginPath();
+      ctx.moveTo(-16 * side, -5);
+      ctx.quadraticCurveTo(-2 * side, -23, 17 * side, -8);
+      ctx.strokeStyle = pal.outline;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      line(ctx, 16 * side, -8, 25 * side, -15, pal.outline, 4);
+      line(ctx, 22 * side, -12, 27 * side, -18, pal.outline, 2.5);
     }
+    ctx.restore();
   }
 }
 
 function drawBrows(ctx: Ctx, state: CharacterState, pal: CharacterPalette, thin: boolean) {
-  const y = -384 - state.browRaise * 6 + (thin ? -4 : 0);
-  const w = thin ? 26 : 36;
-  const h = thin ? 4.5 : 8;
-  const arch = thin ? 0.04 : 0;
+  if (thin) {
+    // Soft arched brows, well below the fringe.
+    const y = -376 - state.browRaise * 7;
+    for (const side of [-1, 1] as const) {
+      ctx.save();
+      ctx.translate(side * 35, y);
+      ctx.rotate(side * -state.browTilt * 0.7 + side * 0.045);
+      ctx.beginPath();
+      ctx.moveTo(-14 * side, 3);
+      ctx.quadraticCurveTo(-2 * side, -5, 14 * side, 1);
+      ctx.strokeStyle = pal.hair;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
+  const y = -384 - state.browRaise * 6;
+  const w = 36;
+  const h = 8;
   for (const side of [-1, 1] as const) {
     ctx.save();
     ctx.translate(side * 36, y);
-    ctx.rotate(side * -state.browTilt + side * arch);
+    ctx.rotate(side * -state.browTilt);
     fillRR(ctx, -w / 2, -h / 2, w, h, h / 2, pal.hair);
     ctx.restore();
   }
@@ -1220,7 +1399,8 @@ function drawArm(
     const dx = hx - ex;
     const dy = hy - ey;
     const len = Math.max(1, Math.hypot(dx, dy));
-    fillEllipse(ctx, cx - (dy / len) * 4, cy + (dx / len) * 4, 2.6, 2.6, pal.accent);
+    fillEllipse(ctx, cx - (dy / len) * 4, cy + (dx / len) * 4, 3, 3, pal.outline);
+    fillEllipse(ctx, cx - (dy / len) * 4, cy + (dx / len) * 4, 2, 2, pal.metal);
   }
 
   drawHand(ctx, hx, hy, Math.atan2(hy - ey, hx - ex), g.open, g.point, skin, pal, state, far);
@@ -1271,11 +1451,11 @@ function drawBaby(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   const mode = state.babyMode ?? "sit";
 
   ctx.save();
-  ctx.globalAlpha = 0.32;
+  ctx.globalAlpha = 0.3;
   ctx.fillStyle = "#05030b";
   ctx.beginPath();
-  const shadowRx = mode === "crawl" ? 80 : 66;
-  ctx.ellipse(state.x, state.y + 3, shadowRx * state.scale, 12 * state.scale, 0, 0, Math.PI * 2);
+  const shadowRx = mode === "crawl" ? 82 : 62;
+  ctx.ellipse(state.x, state.y + 2, shadowRx * state.scale, 11 * state.scale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -1288,137 +1468,181 @@ function drawBaby(ctx: Ctx, state: CharacterState, def: CharacterDef) {
 }
 
 function drawBabyCrawl(ctx: Ctx, state: CharacterState, pal: CharacterPalette) {
-  const amt = state.walkAmount;
+  const amt = clamp(state.walkAmount, 0, 1);
   const phase = state.walkPhase;
-  const bob = Math.abs(Math.sin(phase)) * 3 * amt;
-  const legFar = Math.sin(phase);
-  const legNear = -Math.sin(phase);
-  const armFar = Math.sin(phase + Math.PI);
-  const armNear = Math.sin(phase);
+  const bob = Math.abs(Math.sin(phase)) * 2.5 * amt;
+  // Diagonal gait: near arm + far leg swing together, opposite pair mirrors them.
+  const swing = Math.sin(phase) * amt;
+  const liftPos = Math.max(0, Math.cos(phase)) * amt;
+  const liftNeg = Math.max(0, -Math.cos(phase)) * amt;
 
   ctx.save();
   ctx.translate(0, -bob);
 
-  // Far limbs behind the torso.
-  drawBabyCrawlLimb(ctx, -24, -56, -44, -28, -56 + legFar * 10, -8 - Math.max(0, legFar) * 8, pal, true, true);
-  drawBabyCrawlLimb(
-    ctx,
-    20,
-    -66,
-    16 + armFar * 8,
-    -42,
-    16 + armFar * 12,
-    -8 - Math.max(0, armFar) * 10,
-    pal,
-    false,
-    true,
-  );
+  // Far side limbs (shaded, behind the body).
+  drawBabyCrawlArm(ctx, 22, -62, -swing, liftNeg * 10, pal, true);
+  drawBabyCrawlLeg(ctx, -30, -48, swing * 0.8, liftPos * 7, pal, true);
 
-  // Torso in the onesie.
+  // Onesie torso: rounded bean from hips to shoulders.
   ctx.save();
-  ctx.translate(-2, -64);
-  ctx.rotate(-0.14);
-  shapeEllipse(ctx, 0, 0, 48, 34, pal.top, pal.outline, 6);
-  // Back seam shading.
+  ctx.translate(-8, -56);
+  ctx.rotate(-0.1);
+  shapeEllipse(ctx, 0, 0, 40, 27, pal.top, pal.outline, 6);
+  // Back shade along the lower-rear side.
   ctx.save();
-  ctx.globalAlpha = 0.35;
+  ctx.globalAlpha = 0.32;
   ctx.fillStyle = pal.topShade;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 48, 34, 0, Math.PI * 0.45, Math.PI * 1.55);
+  ctx.ellipse(0, 0, 40, 27, 0, Math.PI * 0.55, Math.PI * 1.45);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
+  // Soft highlight along the back.
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  fillEllipse(ctx, -6, -12, 22, 7, pal.topLight);
+  ctx.restore();
   ctx.restore();
 
-  // Diaper over the rear.
-  shapeEllipse(ctx, -32, -56, 25, 26, pal.shirt, pal.outline, 5, -0.12);
-  line(ctx, -50, -46, -26, -62, pal.bottomShade, 3);
+  // Little snaps down the onesie's back.
+  for (const bx of [-30, -20, -10]) {
+    fillEllipse(ctx, bx, -68, 2.2, 2.2, pal.shirt);
+  }
 
-  // Near limbs.
-  drawBabyCrawlLimb(ctx, -16, -52, -34, -22, -44 + legNear * 9, -8 - Math.max(0, legNear) * 8, pal, true, false);
-  drawBabyCrawlLimb(
-    ctx,
-    26,
-    -68,
-    30 + armNear * 10,
-    -40,
-    30 + armNear * 14,
-    -8 - Math.max(0, armNear) * 12,
-    pal,
-    false,
-    false,
-  );
+  // Near-side leg + arm.
+  drawBabyCrawlLeg(ctx, -22, -50, -swing * 0.8, liftNeg * 7, pal, false);
+  drawBabyCrawlArm(ctx, 12, -64, swing, liftPos * 11, pal, false);
 
   // Big head leading the crawl.
   ctx.save();
-  ctx.translate(40, -96);
-  ctx.rotate(-0.06);
+  ctx.translate(46, -92);
+  ctx.rotate(-0.05);
   drawBabyHead(ctx, state, pal);
   ctx.restore();
 
   ctx.restore();
 }
 
-function drawBabyCrawlLimb(
+function drawBabyCrawlArm(
   ctx: Ctx,
-  hx: number,
-  hy: number,
-  mx: number,
-  my: number,
-  ex: number,
-  ey: number,
+  sx: number,
+  sy: number,
+  swing: number,
+  lift: number,
   pal: CharacterPalette,
-  leg: boolean,
   far: boolean,
 ) {
+  const suit = far ? pal.topShade : pal.top;
   const skin = far ? pal.skinShade : pal.skin;
-  capsule(ctx, hx, hy, mx, my, leg ? 22 : 20, skin, pal.outline, 5);
-  capsule(ctx, mx, my, ex, ey, leg ? 18 : 17, skin, pal.outline, 5);
-  if (leg) {
-    shapeEllipse(ctx, ex, ey, 13, 9, far ? pal.shoeShade : pal.shoe, pal.outline, 4);
-  } else {
-    shapeEllipse(ctx, ex, ey, 11, 10, skin, pal.outline, 4);
-    // Sleeve cap over the shoulder.
-    shapeEllipse(ctx, hx, hy, 17, 15, far ? pal.topShade : pal.top, pal.outline, 5);
-  }
+  const hx = sx + 22 + swing * 8;
+  const hy = -12 - lift;
+  // Elbow bows slightly back so the arm reads as a soft bend.
+  const ex = (sx + hx) * 0.5 - 5;
+  const ey = (sy + hy) * 0.5 - 2;
+  capsule(ctx, sx, sy, ex, ey, 13.5, suit, pal.outline, 5.5);
+  capsule(ctx, ex, ey, hx, hy - 4, 11.5, suit, pal.outline, 5.5);
+  // Hand planted flat on the floor.
+  shapeEllipse(ctx, hx, hy + 2, 11.5, 9.5, skin, pal.outline, 4.5);
+}
+
+function drawBabyCrawlLeg(
+  ctx: Ctx,
+  hipX: number,
+  hipY: number,
+  swing: number,
+  lift: number,
+  pal: CharacterPalette,
+  far: boolean,
+) {
+  const suit = far ? pal.topShade : pal.top;
+  const boot = far ? pal.shoeShade : pal.shoe;
+  // Knee planted on the floor; foot tucked out behind the knee.
+  const kx = hipX + 20 + swing * 6;
+  const ky = -15;
+  const fx = kx - 25 + swing * 3;
+  const fy = -11 - lift;
+  capsule(ctx, hipX, hipY, kx, ky, 15, suit, pal.outline, 5.5);
+  capsule(ctx, kx, ky, fx, fy, 12.5, suit, pal.outline, 5.5);
+  shapeEllipse(ctx, fx - 2, fy + 2, 13, 10, boot, pal.outline, 4.5);
 }
 
 function drawBabySit(ctx: Ctx, state: CharacterState, pal: CharacterPalette, wave: boolean) {
   const t = state.t;
-  const breathe = Math.sin(t * 2.6) * 1.4;
+  const breathe = Math.sin(t * 2.6) * 1.2;
 
-  // Legs splayed forward while sitting.
+  // Chubby bent legs with rounded booties, drawn behind the onesie.
   for (const side of [-1, 1] as const) {
-    capsule(ctx, side * 14, -38, side * 36, -24, 22, side === -1 ? pal.skinShade : pal.skin, pal.outline, 5);
-    capsule(ctx, side * 36, -24, side * 48, -10, 18, side === -1 ? pal.skinShade : pal.skin, pal.outline, 5);
-    shapeEllipse(ctx, side * 54, -11, 14, 10, side === -1 ? pal.shoeShade : pal.shoe, pal.outline, 4);
+    const suit = side === -1 ? pal.topShade : pal.top;
+    const boot = side === -1 ? pal.shoeShade : pal.shoe;
+    capsule(ctx, side * 17, -40, side * 30, -24, 15.5, suit, pal.outline, 5.5);
+    capsule(ctx, side * 30, -24, side * 39, -15, 13, suit, pal.outline, 5.5);
+    ctx.save();
+    ctx.translate(side * 43, -11);
+    ctx.rotate(side * 0.25);
+    shapeEllipse(ctx, 0, 0, 12.5, 9, boot, pal.outline, 4.5);
+    ctx.restore();
   }
 
   ctx.save();
   ctx.translate(0, breathe);
 
-  // Body.
-  shapeEllipse(ctx, 0, -58, 36, 42, pal.top, pal.outline, 6);
-  shapeRR(ctx, -15, -60, 30, 22, 8, pal.topLight, "transparent", 0);
+  // Onesie: little pear body, round belly, narrow shoulders.
+  ctx.beginPath();
+  ctx.moveTo(-26, -86);
+  ctx.quadraticCurveTo(-38, -74, -37, -54);
+  ctx.quadraticCurveTo(-38, -32, -18, -27);
+  ctx.lineTo(18, -27);
+  ctx.quadraticCurveTo(38, -32, 37, -54);
+  ctx.quadraticCurveTo(38, -74, 26, -86);
+  ctx.quadraticCurveTo(0, -94, -26, -86);
+  ctx.closePath();
+  ctx.fillStyle = pal.top;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
 
-  // Arms.
-  drawBabySitArm(ctx, -31, -70, -43, -38, pal, false);
-  if (wave) {
-    const wx = 76 + Math.sin(t * 13) * 11;
-    const wy = -130 + Math.cos(t * 13) * 4;
-    drawBabySitArm(ctx, 31, -70, wx, wy, pal, true);
-  } else {
-    drawBabySitArm(ctx, 31, -70, 43, -38, pal, false);
+  // Side shade + round belly highlight.
+  ctx.save();
+  ctx.globalAlpha = 0.32;
+  ctx.fillStyle = pal.topShade;
+  ctx.beginPath();
+  ctx.moveTo(-26, -86);
+  ctx.quadraticCurveTo(-38, -74, -37, -54);
+  ctx.quadraticCurveTo(-38, -32, -18, -27);
+  ctx.lineTo(-6, -27);
+  ctx.quadraticCurveTo(-20, -50, -12, -88);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  fillEllipse(ctx, 5, -60, 19, 16, pal.topLight);
+  ctx.restore();
+
+  // Snap placket + tiny heart badge.
+  for (const by of [-78, -66]) {
+    fillEllipse(ctx, 0, by, 3.2, 3.2, pal.outline);
+    fillEllipse(ctx, 0, by, 2, 2, pal.shirt);
   }
+  pixelHeart(ctx, 17, -74, 1.5, pal.accent);
 
-  // Diaper.
-  shapeEllipse(ctx, 0, -24, 35, 18, pal.shirt, pal.outline, 5);
+  // Arms sprout from the shoulder seams.
+  drawBabySitArm(ctx, -26, -78, -32, -44, pal);
+  if (wave) {
+    const wx = 60 + Math.sin(t * 13) * 10;
+    const wy = -130 + Math.cos(t * 13) * 4;
+    drawBabySitArm(ctx, 26, -78, wx, wy, pal);
+  } else {
+    drawBabySitArm(ctx, 26, -78, 32, -44, pal);
+  }
 
   ctx.restore();
 
   // Head.
   ctx.save();
-  ctx.translate(0, -122 + breathe);
+  ctx.translate(0, -126 + breathe);
   ctx.rotate(state.headTilt);
   drawBabyHead(ctx, state, pal);
   ctx.restore();
@@ -1431,24 +1655,23 @@ function drawBabySitArm(
   hx: number,
   hy: number,
   pal: CharacterPalette,
-  open: boolean,
 ) {
   const ang = Math.atan2(hy - sy, hx - sx);
   const len = Math.hypot(hx - sx, hy - sy);
-  const mx = sx + Math.cos(ang) * len * 0.52 - Math.sin(ang) * 5;
-  const my = sy + Math.sin(ang) * len * 0.52 + Math.cos(ang) * 5;
-  capsule(ctx, sx, sy, mx, my, 19, pal.skin, pal.outline, 5);
-  capsule(ctx, mx, my, hx, hy, 17, pal.skin, pal.outline, 5);
-  shapeEllipse(ctx, sx, sy, 17, 15, pal.top, pal.outline, 5);
+  // Gentle bend at the elbow, bowing outward.
+  const nx = -Math.sin(ang);
+  const ny = Math.cos(ang);
+  const mx = sx + Math.cos(ang) * len * 0.5 + nx * 5;
+  const my = sy + Math.sin(ang) * len * 0.5 + ny * 5;
+  capsule(ctx, sx, sy, mx, my, 13.5, pal.top, pal.outline, 5.5);
+  capsule(ctx, mx, my, hx, hy, 12.5, pal.top, pal.outline, 5.5);
+
+  // Mitten-like hand with a thumb nub.
   ctx.save();
   ctx.translate(hx, hy);
-  if (open) ctx.rotate(ang);
-  shapeEllipse(ctx, 0, 0, 12, 12, pal.skin, pal.outline, 4);
-  if (open) {
-    for (const a of [-0.55, -0.18, 0.18, 0.55]) {
-      capsule(ctx, Math.cos(a) * 7, Math.sin(a) * 7, Math.cos(a) * 18, Math.sin(a) * 18, 6, pal.skin, pal.outline, 2);
-    }
-  }
+  ctx.rotate(ang);
+  shapeEllipse(ctx, 6, 0, 11.5, 11, pal.skin, pal.outline, 4);
+  shapeEllipse(ctx, 2, -9.5, 4.8, 6, pal.skin, pal.outline, 3.2);
   ctx.restore();
 }
 
@@ -1456,41 +1679,73 @@ function drawBabySitArm(
 function drawBabyHead(ctx: Ctx, state: CharacterState, pal: CharacterPalette) {
   // Ears.
   for (const side of [-1, 1] as const) {
-    shapeEllipse(ctx, side * 52, 2, 10, 12, pal.skin, pal.outline, 4);
-    fillEllipse(ctx, side * 52, 2, 4, 6, pal.skinShade);
+    shapeEllipse(ctx, side * 52, 4, 9.5, 11, pal.skin, pal.outline, 4.5);
+    fillEllipse(ctx, side * 52, 4, 4, 5.5, pal.skinShade);
   }
 
   // Head.
-  shapeEllipse(ctx, 0, 0, 54, 50, pal.skin, pal.outline, 6);
+  shapeEllipse(ctx, 0, 0, 53, 47, pal.skin, pal.outline, 6);
 
-  // Hair tuft.
-  shapeEllipse(ctx, -8, -46, 11, 9, pal.hair, pal.outline, 4, 0.5);
-  shapeEllipse(ctx, 6, -50, 16, 11, pal.hair, pal.outline, 4, -0.35);
-  line(ctx, 12, -56, 20, -62, pal.hairHi, 4);
+  // Soft jaw warmth.
+  ctx.save();
+  ctx.globalAlpha = 0.16;
+  fillEllipse(ctx, 0, 31, 20, 6, pal.skinShade);
+  ctx.restore();
 
-  // Big eyes.
+  // Hair: soft cap + one cute swoosh curl.
+  ctx.save();
+  ctx.translate(-8, -42);
+  ctx.rotate(-0.2);
+  shapeEllipse(ctx, 0, 0, 25, 9.5, pal.hair, pal.outline, 4.5);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(7, -48);
+  ctx.rotate(0.5);
+  shapeEllipse(ctx, 0, 0, 8.5, 12.5, pal.hair, pal.outline, 4.5);
+  ctx.restore();
+  line(ctx, -22, -45, -10, -49, pal.hairHi, 3.5);
+  line(ctx, 7, -55, 12, -49, pal.hairHi, 3);
+
+  // Big glossy eyes.
   for (const side of [-1, 1] as const) {
     ctx.save();
-    ctx.translate(side * 20, -6);
+    ctx.translate(side * 19, -3);
     ctx.scale(1, 1 - state.blink * 0.93);
-    shapeEllipse(ctx, 0, 0, 11, 13, pal.shirt, pal.outline, 3);
-    const px = state.lookX * 3.5;
-    const py = state.lookY * 3;
-    fillEllipse(ctx, px, py + 1, 6, 8, pal.outline);
-    fillEllipse(ctx, px + 2.2, py - 1.8, 2.4, 2.8, "#ffffff");
+    shapeEllipse(ctx, 0, 0, 11, 13, pal.shirt, pal.outline, 2.8);
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 9.6, 11.6, 0, 0, Math.PI * 2);
+    ctx.clip();
+    const px = state.lookX * 3.8;
+    const py = state.lookY * 3.4 + 1;
+    fillEllipse(ctx, px, py, 7, 8.6, pal.hair);
+    fillEllipse(ctx, px, py + 4, 4.6, 4.4, pal.irisLight);
+    fillEllipse(ctx, px, py - 0.6, 3.8, 4.8, "#1a1024");
+    fillEllipse(ctx, px - 2.8, py - 4, 2.6, 3, "#ffffff");
+    fillEllipse(ctx, px + 2.8, py + 3.6, 1.3, 1.3, "rgba(255,255,255,0.9)");
+    ctx.restore();
     ctx.restore();
   }
 
-  // Brows.
-  const by = -25 - state.browRaise * 4;
-  line(ctx, -29, by, -12, by - 1, pal.hair, 4);
-  line(ctx, 12, by - 1, 29, by, pal.hair, 4);
+  // Soft little brows.
+  const by = -21 - state.browRaise * 4;
+  ctx.save();
+  ctx.strokeStyle = pal.hair;
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = "round";
+  for (const side of [-1, 1] as const) {
+    ctx.beginPath();
+    ctx.moveTo(side * 27, by + 1);
+    ctx.quadraticCurveTo(side * 20, by - 3.5, side * 11, by - 1);
+    ctx.stroke();
+  }
+  ctx.restore();
 
   // Cheeks + nose.
-  fillEllipse(ctx, -36, 13, 11, 6, pal.blush);
-  fillEllipse(ctx, 36, 13, 11, 6, pal.blush);
-  fillEllipse(ctx, 0, 4, 3.5, 3, pal.skinShade);
+  fillEllipse(ctx, -34, 13, 10, 5.5, pal.blush);
+  fillEllipse(ctx, 34, 13, 10, 5.5, pal.blush);
+  fillEllipse(ctx, 0, 6, 2.8, 2.2, pal.skinShade);
 
   // Mouth.
-  drawMouthAt(ctx, state.mouth, pal, 20, 0.62);
+  drawMouthAt(ctx, state.mouth, pal, 22, 0.62);
 }
