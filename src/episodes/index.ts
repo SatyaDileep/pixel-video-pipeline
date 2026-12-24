@@ -1,4 +1,5 @@
 import ep01 from "../data/episodes/ep01-deterministic-vs-probabilistic.json";
+import gv01 from "../data/episodes/gv01-paddy-hello.json";
 import type { ResolvedEpisode } from "../episode/types";
 
 /**
@@ -6,7 +7,10 @@ import type { ResolvedEpisode } from "../episode/types";
  * is imported here so Remotion bundles it and `Root.tsx` can register a
  * portrait + landscape composition pair for it.
  */
-export const EPISODES: ResolvedEpisode[] = [ep01 as unknown as ResolvedEpisode];
+export const EPISODES: ResolvedEpisode[] = [
+  ep01 as unknown as ResolvedEpisode,
+  gv01 as unknown as ResolvedEpisode,
+];
 
 export function getEpisode(slug: string): ResolvedEpisode {
   const found = EPISODES.find((ep) => ep.slug === slug);

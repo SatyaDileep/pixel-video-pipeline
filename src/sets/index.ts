@@ -8,6 +8,8 @@ import { drawCozyKitchen } from "./cozyKitchen";
 import { drawCozyKitchenLandscape } from "./cozyKitchenLandscape";
 import { drawHouseExterior } from "./houseExterior";
 import { drawHouseExteriorLandscape } from "./houseExteriorLandscape";
+import { drawPaddyField } from "./paddyField";
+import { drawPaddyFieldLandscape } from "./paddyFieldLandscape";
 import { drawServerRoom } from "./serverRoom";
 import { drawServerRoomLandscape } from "./serverRoomLandscape";
 import { drawWhiteboardRoom } from "./whiteboardRoom";
@@ -32,7 +34,8 @@ export type SetId =
   | "house-exterior"
   | "whiteboard-room"
   | "server-room"
-  | "cozy-kitchen";
+  | "cozy-kitchen"
+  | "paddy-field";
 
 export interface SetDrawOptions {
   /** 0..1 liveliness hint (screen glow, ambient pulse). */
@@ -84,6 +87,7 @@ const DRAWERS: Record<SetId, Drawer> = {
   "whiteboard-room": (ctx, t, o) => drawWhiteboardRoom(ctx, t, o.energy ?? 0.3, o.weather),
   "server-room": (ctx, t, o) => drawServerRoom(ctx, t, o.energy ?? 0.3, o.weather),
   "cozy-kitchen": (ctx, t, o) => drawCozyKitchen(ctx, t, o.energy ?? 0.3, o.weather),
+  "paddy-field": (ctx, t, o) => drawPaddyField(ctx, t, o.energy ?? 0.3, o.weather),
 };
 
 const LANDSCAPE_DRAWERS: Record<SetId, Drawer> = {
@@ -98,6 +102,7 @@ const LANDSCAPE_DRAWERS: Record<SetId, Drawer> = {
   "whiteboard-room": (ctx, t, o) => drawWhiteboardRoomLandscape(ctx, t, o.energy ?? 0.3, o.weather),
   "server-room": (ctx, t, o) => drawServerRoomLandscape(ctx, t, o.energy ?? 0.3, o.weather),
   "cozy-kitchen": (ctx, t, o) => drawCozyKitchenLandscape(ctx, t, o.energy ?? 0.3, o.weather),
+  "paddy-field": (ctx, t, o) => drawPaddyFieldLandscape(ctx, t, o.energy ?? 0.3, o.weather),
 };
 
 interface ManifestSet {

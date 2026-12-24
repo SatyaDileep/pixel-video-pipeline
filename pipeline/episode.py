@@ -62,6 +62,10 @@ FFMPEG = find_exe("ffmpeg")
 FFPROBE = find_exe("ffprobe")
 RHUBARB_EXE = find_exe("rhubarb", "RHUBARB", DEFAULT_RHUBARB)
 PIPER_VOICE = os.environ.get("PIPER_VOICE", DEFAULT_PIPER_VOICE)
+# Telugu draft voice (male). Its .onnx.json config must sit next to the model;
+# voices live in the piper-voices repo under te/te_IN/<name>/medium/.
+DEFAULT_PIPER_TE_VOICE = r"C:\Users\Dillugadu\Downloads\te_IN-venkatesh-medium.onnx"
+PIPER_TE_VOICE = os.environ.get("PIPER_TE_VOICE", DEFAULT_PIPER_TE_VOICE)
 
 
 def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
@@ -163,7 +167,7 @@ def concat_wavs(parts: list[tuple[Path, float]], out_path: Path, gap: float) -> 
                 out.writeframes(silence)
 
 
-def tts_line(text: str, out_path: Path, length_scale: float) -> None:
+def tts_line(text: str, out_path: Path, length_scale: float, voice: str = PIPER_VOICE) -> None:
     """Synthesize one caption line with Piper (writes 22050 Hz mono 16-bit WAV)."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", suffix=".txt", encoding="utf-8", delete=False) as tmp:
@@ -174,7 +178,7 @@ def tts_line(text: str, out_path: Path, length_scale: float) -> None:
             [
                 PIPER_EXE,
                 "-m",
-                PIPER_VOICE,
+                voice,
                 "-i",
                 str(txt_path),
                 "-f",
@@ -197,9 +201,11 @@ def normalize_captions(scene: dict) -> list[dict]:
     out: list[dict] = []
     for item in raw or []:
         if isinstance(item, str):
-            out.append({"text": item, "accent": ""})
+            out.append({"text": item, "accent": "", "te": ""})
         else:
-            out.append({"text": item["text"], "accent": item.get("accent", "")})
+            # "te" = optional Telugu-script rendering of the line, spoken by
+            # the Telugu draft voice (on-screen captions stay romanized).
+            out.append({"text": item["text"], "accent": item.get("accent", ""), "te": item.get("te", "")})
     return out
 
 
@@ -218,7 +224,13 @@ def proportional_timing(captions: list[dict], duration: float) -> list[dict]:
 
 
 def build_draft_scene(
-    slug: str, scene_id: str, captions: list[dict], gap: float, length_scale: float, force: bool
+    slug: str,
+    scene_id: str,
+    captions: list[dict],
+    gap: float,
+    length_scale: float,
+    force: bool,
+    tts_engine: str = "en",
 ) -> tuple[Path, list[dict], float]:
     """Per-line Piper TTS with exact caption timings; returns (scene wav, timed captions, duration)."""
     pub_ep = PUBLIC_DIR / "episodes" / slug
@@ -228,12 +240,18 @@ def build_draft_scene(
     lines: list[tuple[Path, float]] = []
     timed: list[dict] = []
     cursor = 0.0
+    voice = PIPER_TE_VOICE if tts_engine == "te" else PIPER_VOICE
+    if tts_engine == "te" and any(not c.get("te") for c in captions):
+        print(f"[episode] WARN {scene_id}: Telugu TTS without a 'te' script line; "
+              "falling back to the romanized caption text (pronunciation will suffer). "
+              "Add \"te\": \"<telugu script>\" per caption.")
     for i, cap in enumerate(captions):
-        key = f"{PIPER_VOICE}|{length_scale:.2f}|trim2|{cap['text']}"
+        spoken = cap.get("te") or cap["text"] if tts_engine == "te" else cap["text"]
+        key = f"{voice}|{length_scale:.2f}|trim2|{spoken}"
         digest = hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
         wav = cache_dir / f"{scene_id}-{i:02d}-{digest}.wav"
         if force or not wav.exists():
-            tts_line(cap["text"], wav, length_scale)
+            tts_line(spoken, wav, length_scale, voice)
             trim_wav_silence(wav)
         dur = round(probe_duration(wav), 3)
         lines.append((wav, dur))
@@ -298,11 +316,31 @@ def srt_time(seconds: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def build_episode(slug: str, force_tts: bool = False, length_scale: float = 1.0) -> dict:
+CHARACTER_KINDS = {"geek", "female", "baby", "godavari"}
+
+
+def validate_character(value: object, scene_id: str) -> str:
+    """Resolve a scene's optional `character` field (default: geek)."""
+    kind = value if isinstance(value, str) and value else "geek"
+    if kind not in CHARACTER_KINDS:
+        raise SystemExit(
+            f"[episode] Scene '{scene_id}': unknown character '{kind}'. "
+            f"Expected one of {sorted(CHARACTER_KINDS)}."
+        )
+    return kind
+
+
+def build_episode(
+    slug: str, force_tts: bool = False, length_scale: float = 1.0, tts_override: str | None = None
+) -> dict:
     manifest_path = EPISODES_DIR / f"{slug}.json"
     if not manifest_path.exists():
         raise SystemExit(f"[episode] Missing authoring manifest: {manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    # Draft TTS engine: CLI --tts wins, else the manifest's "tts" ("en"|"te").
+    tts_engine = tts_override if tts_override and tts_override != "auto" else manifest.get("tts", "en")
+    if tts_engine not in ("en", "te"):
+        raise SystemExit(f"[episode] Unknown tts engine '{tts_engine}'. Expected 'en' or 'te'.")
     pub_ep = PUBLIC_DIR / "episodes" / slug
     draft_dir = pub_ep / "draft"
     draft_dir.mkdir(parents=True, exist_ok=True)
@@ -334,6 +372,7 @@ def build_episode(slug: str, force_tts: bool = False, length_scale: float = 1.0)
             out_scene["duration"] = round(frames / FPS, 3)
             out_scene["voice"] = None
             out_scene["voiceDelay"] = 0.0
+            out_scene["character"] = validate_character(scene.get("character"), sid)
             out_scene["captions"] = []
             out_scene["lipsync"] = None
             resolved_scenes.append(out_scene)
@@ -387,7 +426,7 @@ def build_episode(slug: str, force_tts: bool = False, length_scale: float = 1.0)
             if not raw_caps:
                 raise RuntimeError(f"Scene '{sid}' has neither voice nor captions")
             voice_wav, timed_caps, voice_dur = build_draft_scene(
-                slug, sid, raw_caps, gap, length_scale, force_tts
+                slug, sid, raw_caps, gap, length_scale, force_tts, tts_engine
             )
             voice_src = voice_wav.relative_to(PUBLIC_DIR).as_posix()
             voice_mode = "draft"
@@ -476,9 +515,11 @@ def build_episode(slug: str, force_tts: bool = False, length_scale: float = 1.0)
         elif stype == "monologue":
             out_scene["set"] = scene.get("set", "whiteboard-room")
             out_scene["gesture"] = scene.get("gesture", "explain")
+            out_scene["character"] = validate_character(scene.get("character"), sid)
         elif stype == "endcard":
             out_scene["set"] = scene.get("set", "whiteboard-room")
             out_scene["gesture"] = scene.get("gesture", "wave")
+            out_scene["character"] = validate_character(scene.get("character"), sid)
 
         # SRT rows use global time.
         scene_start_s = cursor_frame / FPS
@@ -522,6 +563,7 @@ def build_episode(slug: str, force_tts: bool = False, length_scale: float = 1.0)
         "channel": manifest.get("channel", ""),
         "handle": manifest.get("handle", ""),
         "fps": FPS,
+        "tts": tts_engine,
         "totalFrames": total_frames,
         "duration": round(total_frames / FPS, 3),
         "music": music,
@@ -572,6 +614,12 @@ def main() -> None:
     parser.add_argument("--all", action="store_true", help="Build every manifest in episodes/")
     parser.add_argument("--force-tts", action="store_true", help="Ignore the draft TTS cache")
     parser.add_argument("--length-scale", type=float, default=1.0, help="Piper speed (1.0 = normal, >1 slower)")
+    parser.add_argument(
+        "--tts",
+        choices=["auto", "en", "te"],
+        default="auto",
+        help="Draft TTS engine: auto = manifest 'tts' field (default en); te = Piper Telugu voice reading captions' 'te' script lines",
+    )
     args = parser.parse_args()
 
     if args.list:
@@ -583,11 +631,11 @@ def main() -> None:
         if not slugs:
             raise SystemExit("[episode] No manifests in episodes/")
         for slug in slugs:
-            build_episode(slug, args.force_tts, args.length_scale)
+            build_episode(slug, args.force_tts, args.length_scale, args.tts)
         return
     if not args.slug:
         parser.error("slug required (or pass --list / --all)")
-    build_episode(args.slug, args.force_tts, args.length_scale)
+    build_episode(args.slug, args.force_tts, args.length_scale, args.tts)
 
 
 if __name__ == "__main__":

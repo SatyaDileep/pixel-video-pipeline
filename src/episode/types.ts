@@ -1,4 +1,4 @@
-import type { LipSyncData } from "../engine/types";
+import type { CharacterKind, LipSyncData } from "../engine/types";
 import type { SetId } from "../sets";
 
 /**
@@ -55,6 +55,8 @@ export interface BaseResolvedScene {
 
 export interface ResolvedTitleScene extends BaseResolvedScene {
   type: "title";
+  /** On-screen character for the waving mascot. Defaults to "geek". */
+  character?: CharacterKind;
   kicker: string;
   lines: string[];
   accent?: string;
@@ -65,6 +67,8 @@ export interface ResolvedMonologueScene extends BaseResolvedScene {
   type: "monologue";
   set: SetId;
   gesture: string;
+  /** Presenter character. Defaults to "geek". */
+  character?: CharacterKind;
 }
 
 export interface ResolvedDiagramCard {
@@ -128,6 +132,8 @@ export interface ResolvedEndcardScene extends BaseResolvedScene {
   type: "endcard";
   set: SetId;
   gesture: string;
+  /** Presenter character. Defaults to "geek". */
+  character?: CharacterKind;
   headline: string[];
   next?: string;
   cta?: string;

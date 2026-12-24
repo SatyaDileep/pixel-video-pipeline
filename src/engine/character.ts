@@ -23,7 +23,7 @@ export interface CharacterPalette {
   /** Iris colours for open (no-glasses) eyes: base + lower glow. */
   iris: string;
   irisLight: string;
-  /** Hoodie / blazer / onesie. */
+  /** Hoodie / blazer / onesie / shirt. */
   top: string;
   topShade: string;
   topLight: string;
@@ -49,8 +49,10 @@ export interface CharacterDef {
   kind: CharacterKind;
   palette: CharacterPalette;
   glasses: boolean;
-  hair: "short" | "long";
-  outfit: "hoodie" | "blazer" | "onesie";
+  hair: "short" | "long" | "village";
+  outfit: "hoodie" | "blazer" | "onesie" | "shirt-lungi";
+  /** Draw a moustache above the mouth (godavari only). */
+  mustache?: boolean;
   build: {
     shoulder: number;
     arm: number;
@@ -161,6 +163,40 @@ export const CHARACTERS: Record<CharacterKind, CharacterDef> = {
       blush: "rgba(255, 94, 140, 0.34)",
     },
   },
+  godavari: {
+    kind: "godavari",
+    glasses: false,
+    hair: "village",
+    outfit: "shirt-lungi",
+    mustache: true,
+    build: { shoulder: 58, arm: 27, hip: 27, thigh: 30, calf: 24, shadow: 80 },
+    palette: {
+      outline: "#1d120b",
+      skin: "#cf9259",
+      skinShade: "#a96f3d",
+      skinLight: "#eab27c",
+      hair: "#1d1712",
+      hairHi: "#3d2f24",
+      iris: "#2b1d12",
+      irisLight: "#6b4a2c",
+      top: "#2f7f6b",
+      topShade: "#1f5c4c",
+      topLight: "#57a98e",
+      shirt: "#f1e6cf",
+      bottom: "#e9ddc3",
+      bottomShade: "#c9b48a",
+      shoe: "#8a5a30",
+      shoeShade: "#6d4522",
+      accent: "#c22f37",
+      metal: "#d9b45b",
+      lens: "transparent",
+      lensGlint: "transparent",
+      mouth: "#4a1d28",
+      tongue: "#e86577",
+      teeth: "#fff7e9",
+      blush: "rgba(146, 84, 40, 0.32)",
+    },
+  },
 };
 
 interface JumpPose {
@@ -195,6 +231,8 @@ interface GesturePose {
   shoulderLift: number;
   headTilt: number;
   lean: number;
+  /** Flip the arm IK bend so elbows flare outward (hands-on-hips). */
+  elbowOut?: boolean;
 }
 
 function gesturePose(g: Gesture, t: number): GesturePose {
@@ -281,6 +319,37 @@ function gesturePose(g: Gesture, t: number): GesturePose {
         lean: 0.015,
         headTilt: 0.01,
       };
+    case "hips":
+      // Hands on hips, elbows flared: the classic village-street stance.
+      return {
+        ...base,
+        near: { x: 66, y: -138 },
+        far: { x: -66, y: -138 },
+        shoulderLift: 6,
+        elbowOut: true,
+        lean: 0.02,
+        headTilt: 0.03,
+      };
+    case "count":
+      // Counting off points on the fingers, near hand up by the shoulder.
+      return {
+        ...base,
+        near: { x: 92, y: -258 + Math.sin(t * 6) * 4 },
+        far: { x: -72, y: -135 },
+        point: true,
+        lean: -0.02,
+        headTilt: -0.02,
+      };
+    case "laugh":
+      // Both hands (closed) to the belly, little jiggle on the punchline.
+      return {
+        ...base,
+        near: { x: 30, y: -156 + Math.sin(t * 10) * 3 },
+        far: { x: -30, y: -156 + Math.sin(t * 10 + 0.4) * 3 },
+        open: false,
+        lean: -0.045,
+        headTilt: -0.05,
+      };
     default:
       return base;
   }
@@ -361,6 +430,7 @@ function drawAdult(ctx: Ctx, state: CharacterState, def: CharacterDef) {
 
 function drawBackTorso(ctx: Ctx, def: CharacterDef) {
   if (def.outfit === "blazer") drawBlazerBackTorso(ctx, def.palette);
+  else if (def.outfit === "shirt-lungi") drawShirtBackTorso(ctx, def.palette);
   else drawHoodieBackTorso(ctx, def.palette);
 }
 
@@ -501,6 +571,7 @@ function drawBlazerBackTorso(ctx: Ctx, pal: CharacterPalette) {
 
 function drawBackHead(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   if (def.hair === "long") drawBackHeadLong(ctx, state, def);
+  else if (def.hair === "village") drawBackHeadVillage(ctx, state, def);
   else drawBackHeadShort(ctx, state, def);
 }
 
@@ -575,6 +646,56 @@ function drawBackHeadShort(ctx: Ctx, state: CharacterState, def: CharacterDef) {
 
   // Hair tie / hood shadow line at the nape.
   line(ctx, -38, -292, 38, -292, pal.hairHi, 4);
+  ctx.restore();
+}
+
+function drawBackHeadVillage(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  const pal = def.palette;
+  ctx.save();
+  ctx.translate(0, -270);
+  ctx.rotate(state.headTilt);
+  ctx.translate(0, 270);
+
+  // Neck under the hairline.
+  shapeRR(ctx, -14, -300, 28, 62, 8, pal.skin, pal.outline, 5);
+  ctx.save();
+  ctx.globalAlpha = 0.45;
+  fillEllipse(ctx, 0, -286, 12, 6, pal.skinShade);
+  ctx.restore();
+
+  // Ears peeking out either side of the hair.
+  shapeEllipse(ctx, -86, -326, 14, 19, pal.skin, pal.outline, 5);
+  shapeEllipse(ctx, 86, -326, 14, 19, pal.skin, pal.outline, 5);
+  fillEllipse(ctx, -86, -326, 6, 10, pal.skinShade);
+  fillEllipse(ctx, 86, -326, 6, 10, pal.skinShade);
+
+  // Close-cropped village haircut from behind: a smooth dome following the
+  // skull, flat nape line above the collar — no spikes, no tufts.
+  ctx.beginPath();
+  ctx.moveTo(-84, -332);
+  ctx.quadraticCurveTo(-86, -390, -44, -412);
+  ctx.quadraticCurveTo(0, -424, 44, -412);
+  ctx.quadraticCurveTo(86, -390, 84, -332);
+  ctx.quadraticCurveTo(82, -298, 54, -288);
+  ctx.quadraticCurveTo(0, -280, -54, -288);
+  ctx.quadraticCurveTo(-82, -298, -84, -332);
+  ctx.closePath();
+  ctx.fillStyle = pal.hair;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Comb lines sweeping from the side part (viewer-left) across the crown.
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  line(ctx, -48, -380, -16, -396, pal.hairHi, 4);
+  line(ctx, -16, -396, 24, -400, pal.hairHi, 4);
+  line(ctx, -36, -352, -2, -366, pal.hairHi, 4);
+  line(ctx, -2, -366, 38, -368, pal.hairHi, 4);
+  ctx.restore();
+
   ctx.restore();
 }
 
@@ -672,13 +793,34 @@ function drawLeg(
   const ax = kx + Math.sin(ka) * 48;
   const ay = ky + Math.cos(ka) * 48;
 
-  capsule(ctx, hipX, hipY, kx, ky, b.thigh, far ? pal.bottomShade : pal.bottom, pal.outline, 5);
-  capsule(ctx, kx, ky, ax, ay, b.calf, far ? pal.bottomShade : pal.bottom, pal.outline, 5);
+  const lungi = def.outfit === "shirt-lungi";
+  const legMain = far ? pal.bottomShade : pal.bottom;
+  capsule(ctx, hipX, hipY, kx, ky, lungi ? b.thigh + 3 : b.thigh, legMain, pal.outline, 5);
+  if (lungi) {
+    // Lungi wraps the calf to just below the knee (accent border at the
+    // hem), bare calf below it.
+    const mx = kx + (ax - kx) * 0.45;
+    const my = ky + (ay - ky) * 0.45;
+    const bx = kx + (ax - kx) * 0.38;
+    const by = ky + (ay - ky) * 0.38;
+    const hx2 = kx + (ax - kx) * 0.58;
+    const hy2 = ky + (ay - ky) * 0.58;
+    capsule(ctx, kx, ky, mx, my, b.calf + 2, legMain, pal.outline, 5);
+    capsule(ctx, bx, by, hx2, hy2, b.calf + 3, pal.accent, pal.outline, 2);
+    capsule(ctx, mx, my, ax, ay, b.calf - 3, far ? pal.skinShade : pal.skin, pal.outline, 5);
+  } else {
+    capsule(ctx, kx, ky, ax, ay, b.calf, legMain, pal.outline, 5);
+  }
 
   ctx.save();
   ctx.translate(ax, ay);
   ctx.rotate(ka * 0.55);
-  if (def.outfit === "blazer") {
+  if (lungi) {
+    // Bare foot in a flat chappal: skin foot over a brown sole + strap.
+    shapeRR(ctx, -19, 2, 40, 9, 4, pal.shoe, pal.outline, 4);
+    shapeRR(ctx, -16, -6, 34, 10, 5, far ? pal.skinShade : pal.skin, pal.outline, 3);
+    line(ctx, -6, -3, 7, 2, pal.accent, 4);
+  } else if (def.outfit === "blazer") {
     // Low-heeled pump: pointed toe plus a slim heel.
     ctx.beginPath();
     ctx.moveTo(-17, -8);
@@ -704,6 +846,7 @@ function drawLeg(
 
 function drawTorso(ctx: Ctx, def: CharacterDef) {
   if (def.outfit === "blazer") drawBlazerTorso(ctx, def.palette);
+  else if (def.outfit === "shirt-lungi") drawShirtTorso(ctx, def.palette);
   else drawHoodieTorso(ctx, def.palette);
 }
 
@@ -903,8 +1046,163 @@ function drawBlazerTorso(ctx: Ctx, pal: CharacterPalette) {
   line(ctx, -42, -142, 42, -142, pal.topShade, 2.5);
 }
 
+// ---------------------------------------------------------------------------
+// Shirt + lungi (godavari): checked shirt, kanduva towel over one shoulder,
+// lungi wrap panel with a bordered hem. Legs/arms branch on the outfit too.
+// ---------------------------------------------------------------------------
+
+function shirtPath(ctx: Ctx) {
+  ctx.beginPath();
+  ctx.moveTo(-56, -246);
+  ctx.quadraticCurveTo(-72, -220, -62, -180);
+  ctx.lineTo(-54, -134);
+  ctx.quadraticCurveTo(0, -124, 54, -134);
+  ctx.lineTo(62, -180);
+  ctx.quadraticCurveTo(72, -220, 56, -246);
+  ctx.closePath();
+}
+
+function drawShirtChecks(ctx: Ctx, pal: CharacterPalette) {
+  ctx.save();
+  shirtPath(ctx);
+  ctx.clip();
+  ctx.globalAlpha = 0.32;
+  ctx.fillStyle = pal.topShade;
+  for (const x of [-38, -14, 14, 38]) ctx.fillRect(x - 3, -252, 6, 132);
+  ctx.globalAlpha = 0.2;
+  ctx.fillStyle = pal.topLight;
+  for (const y of [-216, -186, -156]) ctx.fillRect(-62, y, 124, 5);
+  ctx.restore();
+}
+
+function drawLungiPanel(ctx: Ctx, pal: CharacterPalette, front: boolean) {
+  ctx.beginPath();
+  ctx.moveTo(-56, -138);
+  ctx.lineTo(56, -138);
+  ctx.quadraticCurveTo(64, -104, 64, -84);
+  ctx.quadraticCurveTo(0, -74, -64, -84);
+  ctx.quadraticCurveTo(-64, -104, -56, -138);
+  ctx.closePath();
+  ctx.fillStyle = pal.bottom;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Fold creases.
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  line(ctx, -30, -134, -34, -82, pal.bottomShade, 3);
+  line(ctx, 0, -136, 0, -78, pal.bottomShade, 3);
+  line(ctx, 30, -134, 34, -82, pal.bottomShade, 3);
+  ctx.restore();
+
+  // Woven border at the hem.
+  line(ctx, -58, -90, 58, -90, pal.accent, 6);
+  line(ctx, -58, -97, 58, -97, pal.metal, 2);
+
+  if (front) {
+    // Front knot with two short tails.
+    shapeEllipse(ctx, 36, -122, 7, 6, pal.bottomShade, pal.outline, 3);
+    line(ctx, 40, -118, 52, -104, pal.accent, 4);
+    line(ctx, 34, -116, 44, -100, pal.accent, 4);
+  }
+}
+
+function drawKanduva(ctx: Ctx, pal: CharacterPalette, side: 1 | -1) {
+  // Striped cotton towel over one shoulder, hanging front (and back).
+  ctx.save();
+  ctx.translate(side * 46, -198);
+  ctx.rotate(side * 0.1);
+  shapeRR(ctx, -16, -60, 32, 120, 5, pal.shirt, pal.outline, 4);
+  fillRR(ctx, -16, -60, 32, 11, 3, pal.accent);
+  fillRR(ctx, -16, -52, 32, 4, 2, pal.metal);
+  fillRR(ctx, -16, 38, 32, 11, 3, pal.accent);
+  fillRR(ctx, -16, 30, 32, 4, 2, pal.metal);
+  for (const fx of [-10, -3, 4, 11]) line(ctx, fx, 60, fx + (fx > 0 ? 2 : -2), 70, pal.shirt, 3);
+  ctx.restore();
+}
+
+function drawShirtTorso(ctx: Ctx, pal: CharacterPalette) {
+  shirtPath(ctx);
+  ctx.fillStyle = pal.top;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  drawShirtChecks(ctx, pal);
+
+  // Left-side shade.
+  ctx.save();
+  shirtPath(ctx);
+  ctx.clip();
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = pal.topShade;
+  ctx.fillRect(-74, -252, 26, 134);
+  ctx.restore();
+
+  // Inner-shirt V + collar flaps.
+  ctx.beginPath();
+  ctx.moveTo(-21, -254);
+  ctx.lineTo(0, -222);
+  ctx.lineTo(21, -254);
+  ctx.closePath();
+  ctx.fillStyle = pal.shirt;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 4;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  for (const side of [-1, 1] as const) {
+    ctx.beginPath();
+    ctx.moveTo(side * 18, -254);
+    ctx.lineTo(side * 38, -238);
+    ctx.lineTo(side * 16, -226);
+    ctx.closePath();
+    ctx.fillStyle = pal.topShade;
+    ctx.fill();
+    ctx.strokeStyle = pal.outline;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // Button placket.
+  line(ctx, 0, -222, 0, -140, pal.topShade, 4);
+  for (const by of [-204, -180, -156]) shapeEllipse(ctx, 0, by, 5, 5, pal.shirt, pal.outline, 3);
+
+  // Chest pocket (viewer-left).
+  shapeRR(ctx, -46, -198, 28, 26, 3, pal.topShade, pal.outline, 3);
+  line(ctx, -46, -190, -18, -190, pal.outline, 3);
+
+  drawLungiPanel(ctx, pal, true);
+  drawKanduva(ctx, pal, 1);
+}
+
+function drawShirtBackTorso(ctx: Ctx, pal: CharacterPalette) {
+  shirtPath(ctx);
+  ctx.fillStyle = pal.top;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  drawShirtChecks(ctx, pal);
+
+  // Centre back seam + shoulder yoke.
+  line(ctx, 0, -250, 0, -136, pal.topShade, 4);
+  line(ctx, -46, -208, 46, -208, pal.topShade, 3);
+
+  drawLungiPanel(ctx, pal, false);
+  drawKanduva(ctx, pal, -1);
+}
+
 function drawHead(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   if (def.hair === "long") drawHeadLong(ctx, state, def);
+  else if (def.hair === "village") drawHeadVillage(ctx, state, def);
   else drawHeadShort(ctx, state, def);
 }
 
@@ -1021,6 +1319,118 @@ function drawHeadShort(ctx: Ctx, state: CharacterState, def: CharacterDef) {
   fillEllipse(ctx, -54, -314, 12, 6, pal.blush);
   fillEllipse(ctx, 54, -314, 12, 6, pal.blush);
 
+  if (def.mustache) drawMustache(ctx, pal);
+  drawMouth(ctx, state.mouth, pal);
+
+  ctx.restore();
+}
+
+/**
+ * Village haircut (godavari): short, flat hair combed to one side with a
+ * visible parting — the everyday rural Indian men's cut. A smooth dome
+ * hugging the skull (lower profile than the geek's spikes), a side-swept
+ * fringe hairline, a thin scalp line at the part, comb strokes, and slim
+ * sideburns. No points anywhere.
+ */
+function drawHeadVillage(ctx: Ctx, state: CharacterState, def: CharacterDef) {
+  const pal = def.palette;
+  ctx.save();
+  ctx.translate(0, -270);
+  ctx.rotate(state.headTilt);
+  ctx.translate(0, 270);
+
+  // Neck.
+  shapeRR(ctx, -14, -294, 28, 44, 8, pal.skin, pal.outline, 5);
+
+  // Hair silhouette behind the face: smooth skull-hugging dome.
+  ctx.beginPath();
+  ctx.moveTo(-84, -330);
+  ctx.quadraticCurveTo(-88, -392, -46, -416);
+  ctx.quadraticCurveTo(0, -430, 46, -416);
+  ctx.quadraticCurveTo(88, -392, 84, -330);
+  ctx.quadraticCurveTo(80, -290, 48, -284);
+  ctx.lineTo(-48, -284);
+  ctx.quadraticCurveTo(-80, -290, -84, -330);
+  ctx.closePath();
+  ctx.fillStyle = pal.hair;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 6;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Ears.
+  shapeEllipse(ctx, -80, -326, 15, 20, pal.skin, pal.outline, 5);
+  shapeEllipse(ctx, 80, -326, 15, 20, pal.skin, pal.outline, 5);
+  fillEllipse(ctx, -80, -326, 7, 11, pal.skinShade);
+  fillEllipse(ctx, 80, -326, 7, 11, pal.skinShade);
+
+  // Face.
+  shapeEllipse(ctx, 0, -330, 78, 72, pal.skin, pal.outline, 6);
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  fillEllipse(ctx, 0, -300, 46, 17, pal.skinShade);
+  ctx.restore();
+
+  // Combed hair mass over the forehead: side-swept fringe, hairline higher
+  // at the viewer-left temple and sweeping gently down to the right.
+  ctx.beginPath();
+  ctx.moveTo(-80, -360);
+  ctx.quadraticCurveTo(-84, -394, -42, -412);
+  ctx.quadraticCurveTo(0, -422, 44, -410);
+  ctx.quadraticCurveTo(80, -396, 78, -346);
+  ctx.quadraticCurveTo(42, -350, 6, -358);
+  ctx.quadraticCurveTo(-32, -366, -60, -364);
+  ctx.quadraticCurveTo(-73, -363, -80, -360);
+  ctx.closePath();
+  ctx.fillStyle = pal.hair;
+  ctx.fill();
+  ctx.strokeStyle = pal.outline;
+  ctx.lineWidth = 5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Scalp line at the side parting (viewer-left of centre), combed back.
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  line(ctx, -44, -402, -30, -360, pal.skinLight, 3);
+  ctx.restore();
+
+  // Comb strokes following the sweep + a soft crown highlight.
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  line(ctx, -56, -388, -20, -374, pal.hairHi, 3.5);
+  line(ctx, -20, -374, 28, -364, pal.hairHi, 3.5);
+  line(ctx, -44, -402, -6, -390, pal.hairHi, 3.5);
+  line(ctx, -6, -390, 36, -382, pal.hairHi, 3.5);
+  ctx.restore();
+
+  // Slim sideburns.
+  fillRR(ctx, -80, -352, 10, 28, 4, pal.hair);
+  fillRR(ctx, 70, -348, 10, 28, 4, pal.hair);
+
+  drawOpenEyes(ctx, state, pal, false);
+  drawBrows(ctx, state, pal, false);
+
+  // Nose: a soft shadow, no outline, so only the mouth reads as a hole.
+  ctx.save();
+  ctx.globalAlpha = 0.8;
+  fillEllipse(ctx, 0, -315, 6, 8, pal.skinShade);
+  ctx.restore();
+  fillEllipse(ctx, -2, -312, 2.2, 3, pal.skinLight);
+
+  // Freckles and blush.
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  fillEllipse(ctx, -50, -306, 3, 3, pal.skinShade);
+  fillEllipse(ctx, -40, -312, 2.4, 2.4, pal.skinShade);
+  fillEllipse(ctx, 50, -306, 3, 3, pal.skinShade);
+  fillEllipse(ctx, 40, -312, 2.4, 2.4, pal.skinShade);
+  ctx.restore();
+  fillEllipse(ctx, -54, -314, 12, 6, pal.blush);
+  fillEllipse(ctx, 54, -314, 12, 6, pal.blush);
+
+  if (def.mustache) drawMustache(ctx, pal);
   drawMouth(ctx, state.mouth, pal);
 
   ctx.restore();
@@ -1307,6 +1717,16 @@ function drawBrows(ctx: Ctx, state: CharacterState, pal: CharacterPalette, thin:
   }
 }
 
+/** Thick moustache between nose (y-315) and mouth (y-292); drawn before
+ *  the mouth so open lip-sync shapes break through its centre. */
+function drawMustache(ctx: Ctx, pal: CharacterPalette) {
+  fillEllipse(ctx, -15, -304, 17, 5.5, pal.hair);
+  fillEllipse(ctx, 15, -304, 17, 5.5, pal.hair);
+  fillRR(ctx, -9, -307, 18, 8, 3, pal.hair);
+  line(ctx, -29, -306, -38, -311, pal.hair, 4);
+  line(ctx, 29, -306, 38, -311, pal.hair, 4);
+}
+
 function drawMouth(ctx: Ctx, shape: MouthShape, pal: CharacterPalette, scale = 1) {
   drawMouthAt(ctx, shape, pal, -292, scale);
 }
@@ -1381,18 +1801,22 @@ function drawArm(
   const b = def.build;
   const shoulderX = side * b.shoulder;
   const shoulderY = -238 - g.shoulderLift;
-  const { ex, ey, hx, hy } = solveIK(shoulderX, shoulderY, target.x, target.y, 62, 58, side);
+  const bend = g.elbowOut ? -side : side;
+  const { ex, ey, hx, hy } = solveIK(shoulderX, shoulderY, target.x, target.y, 62, 58, bend);
   const sleeve = far ? pal.topShade : pal.top;
   const cuff = def.outfit === "blazer" ? pal.shirt : far ? pal.top : pal.topLight;
   const skin = far ? pal.skinShade : pal.skin;
+  const rolled = def.outfit === "shirt-lungi";
 
   capsule(ctx, shoulderX, shoulderY, ex, ey, b.arm, sleeve, pal.outline, 5);
-  capsule(ctx, ex, ey, hx, hy, b.arm - 5, sleeve, pal.outline, 5);
+  // Rolled-up shirt sleeves: bare forearm below the elbow cuff.
+  capsule(ctx, ex, ey, hx, hy, b.arm - 5, rolled ? skin : sleeve, pal.outline, 5);
 
-  // Cuff band.
-  const cx = ex + (hx - ex) * 0.84;
-  const cy = ey + (hy - ey) * 0.84;
-  capsule(ctx, cx, cy, cx + (hx - ex) * 0.06, cy + (hy - ey) * 0.06, b.arm - 3, cuff, pal.outline, 3);
+  // Cuff band (at the elbow for rolled sleeves, at the wrist otherwise).
+  const cuffAt = rolled ? 0.16 : 0.84;
+  const cx = ex + (hx - ex) * cuffAt;
+  const cy = ey + (hy - ey) * cuffAt;
+  capsule(ctx, cx, cy, cx + (hx - ex) * (rolled ? 0.04 : 0.06), cy + (hy - ey) * (rolled ? 0.04 : 0.06), b.arm - (rolled ? 6 : 3), cuff, pal.outline, 3);
 
   // Pendant accents on blazer cuffs.
   if (def.outfit === "blazer") {
@@ -1403,7 +1827,9 @@ function drawArm(
     fillEllipse(ctx, cx - (dy / len) * 4, cy + (dx / len) * 4, 2, 2, pal.metal);
   }
 
-  drawHand(ctx, hx, hy, Math.atan2(hy - ey, hx - ex), g.open, g.point, skin, pal, state, far);
+  // Pointing applies to the near hand only — the far hand stays a fist
+  // (drawing an index finger on both hands left a stick on the hanging arm).
+  drawHand(ctx, hx, hy, Math.atan2(hy - ey, hx - ex), g.open, g.point && !far, skin, pal, state, far);
 }
 
 function drawHand(
@@ -1421,23 +1847,35 @@ function drawHand(
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle + (far ? 0 : Math.sin(state.t * 2.4) * 0.02));
+  // Local axes: +x along the forearm toward the fingertips.
   shapeEllipse(ctx, 0, 0, 13, 12, skin, pal.outline, 4);
 
   if (point) {
-    capsule(ctx, 5, 0, 30, 0, 7, skin, pal.outline, 2);
+    // Two fingers extended together (index + middle): a single raised
+    // finger reads as an offensive gesture, a pair reads as pointing /
+    // counting. Thumb bump below; ring/little fingers stay curled.
+    capsule(ctx, 4, -3.5, 27, -3.5, 6, skin, pal.outline, 2.5);
+    capsule(ctx, 4, 3.5, 25, 3.5, 6, skin, pal.outline, 2.5);
+    shapeEllipse(ctx, 6, 8, 5.5, 4.5, skin, pal.outline, 3);
   } else if (open) {
-    const tips = [
-      [-7, 19],
-      [-2, 21],
-      [3, 21],
-      [8, 19],
+    // Splayed fingers: four chunky capsules fanning from the palm + thumb.
+    const tips: Array<[number, number]> = [
+      [21, -11],
+      [25, -4],
+      [25, 4],
+      [21, 11],
     ];
-    tips.forEach(([ty, tx], i) => {
-      capsule(ctx, 5, -6 + i * 4, tx, ty, 5, skin, pal.outline, 2);
+    tips.forEach(([tx, ty], i) => {
+      capsule(ctx, 6, -7 + i * 4.5, tx, ty, 6, skin, pal.outline, 2.5);
     });
+    capsule(ctx, 1, 7, 9, 15, 5.5, skin, pal.outline, 2.5);
   } else {
-    capsule(ctx, 5, -4, 15, -6, 6, skin, pal.outline, 2);
-    capsule(ctx, 5, 3, 15, 4, 6, skin, pal.outline, 2);
+    // Closed fist: nothing protrudes. A thumb bump on the lower side plus
+    // knuckle grooves inside the hand read as curled fingers at this scale
+    // (protruding finger capsules read as sticks in hanging/hips poses).
+    shapeEllipse(ctx, 8, 6, 6, 5, skin, pal.outline, 3);
+    line(ctx, 2, -8, 2, 2, pal.outline, 2.5);
+    line(ctx, 7, -7, 7, 3, pal.outline, 2.5);
   }
   ctx.restore();
 }

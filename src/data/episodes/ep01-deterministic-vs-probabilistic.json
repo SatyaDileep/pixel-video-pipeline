@@ -33,6 +33,7 @@
       "durationInFrames": 87,
       "voice": null,
       "voiceDelay": 0.0,
+      "character": "geek",
       "captions": [],
       "lipsync": null
     },
@@ -589,7 +590,8 @@
             "value": "X"
           }
         ]
-      }
+      },
+      "character": "geek"
     },
     {
       "id": "split",
@@ -1320,16 +1322,16 @@
           },
           {
             "start": 10.02,
-            "end": 10.21,
+            "end": 10.17,
             "value": "B"
           },
           {
-            "start": 10.21,
-            "end": 10.27,
+            "start": 10.17,
+            "end": 10.26,
             "value": "G"
           },
           {
-            "start": 10.27,
+            "start": 10.26,
             "end": 10.33,
             "value": "D"
           },
@@ -1639,7 +1641,8 @@
             "value": "X"
           }
         ]
-      }
+      },
+      "character": "geek"
     }
   ]
 }

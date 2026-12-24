@@ -44,6 +44,13 @@
       "desc": "Crawls, sits and waves only. Never stands; no glasses.",
       "modes": ["crawl", "sit", "wave"],
       "turnRig": false
+    },
+    {
+      "id": "godavari",
+      "label": "Godavari Guy",
+      "desc": "East Godavari village guy for the fun channel: side-parted flat village haircut (smooth dome, swept fringe, no spikes), checked shirt with rolled sleeves, kanduva towel over the shoulder, lungi with bordered hem, chappals, moustache. Standing adult rig (front + back); regional gestures hips/count/laugh on top of the presenter set.",
+      "gestures": ["idle", "explain", "point", "shrug", "think", "adjust", "wave", "shock", "cheer", "type", "hips", "count", "laugh"],
+      "turnRig": true
     }
   ],
   "weather": [
@@ -112,6 +119,17 @@
       "landscape": { "floorY": 384, "charPos": [480, 512] },
       "module": "src/sets/cozyKitchen.ts",
       "landscapeModule": "src/sets/cozyKitchenLandscape.ts"
+    },
+    {
+      "id": "paddy-field",
+      "label": "Paddy Field",
+      "desc": "Bright Godavari morning: coconut palms, tiny village + gopuram on the horizon, haystacks, young paddy rows with water glints, and a mud bund the presenter stands on. Daylight baked in.",
+      "weather": [],
+      "floorY": 700,
+      "charPos": [270, 700],
+      "landscape": { "floorY": 432, "charPos": [480, 432] },
+      "module": "src/sets/paddyField.ts",
+      "landscapeModule": "src/sets/paddyFieldLandscape.ts"
     }
   ],
   "cameraMoves": [
@@ -178,11 +196,11 @@
     "sets": "src/sets/index.ts -> SETS, SET_IDS, getSet(id), getSetLayout(id, format), drawSet(ctx, id, t, { energy?, weather?, door?, lightsOn?, beforeDoor?, format? }), setSupportsWeather(id, weather)",
     "camera": "src/engine/camera.ts -> CameraKey { t, x, y, zoom, rot?, ease? }, sampleCamera(keys, t), withShake(cam, t, amp, freq?), renderWorld(poolKey, drawFn, w?, h?), blitWorld(ctx, world, cam, bg?, stageW?, stageH?)",
     "weather": "src/engine/weather.ts -> drawWeather(ctx, preset, t, rect, scale?), drawSnowfall, drawWindStreaks, drawLeaves, drawLeafLitter",
-    "characters": "src/engine/character.ts -> drawCharacter(ctx, state); state.turn 0=front..1=back animates the spin; gestures include 'type' for back-at-desk; baby uses babyMode 'crawl'|'sit'|'wave'",
+    "characters": "src/engine/character.ts -> drawCharacter(ctx, state); state.turn 0=front..1=back animates the spin; gestures include 'type' for back-at-desk plus regional 'hips' (hands-on-hips, elbows out) / 'count' (finger-counting) / 'laugh' (hands-to-belly); baby uses babyMode 'crawl'|'sit'|'wave'; godavari is outfit 'shirt-lungi' (checked shirt, rolled sleeves, kanduva, lungi panel+legs, chappals, moustache)",
     "shots": "src/shots/door.ts -> drawDoorIntro(ctx, t, weather, kind?, format?), drawDoorOutro(ctx, t, weather, format?), getDoorIntroCaption / getDoorOutroCaption / getDoorCombinedCaption, DOOR_* timing constants; src/shots/gallery.ts -> drawGallery(ctx, t, format?), galleryAt(t, format?), GALLERY_SEGMENTS, GALLERY_SEGMENTS_LANDSCAPE, getGallerySegments(format)",
     "family": "src/engine/familyTimeline.ts -> getFamilyState(t, format?), FAMILY_DURATION/FAMILY_FRAMES, line times; src/engine/family.ts -> drawFamily(ctx, t, format?); src/engine/demoTimeline.ts -> getDemoState(t, format?); src/engine/demo.ts -> drawDemo(ctx, t, format?)",
     "compositionPattern": "src/Demo.tsx, src/Family.tsx, src/DoorDemo.tsx and src/SetGallery.tsx all accept a `format` prop ('portrait' default | 'landscape'): canvas is stageW x stageH, AbsoluteFill is outputW x outputH, the root gets class `landscape` in 16:9 (src/styles.css `.landscape ...` overrides shrink/re-anchor HUD + caption plates), Press Start 2P via FontFace + delayRender",
-    "episodes": "episodes/<slug>.json (authoring manifest) -> pipeline/episode.py <slug> -> src/data/episodes/<slug>.json (resolved timing), public/episodes/<slug>/draft/*.wav|*.json (draft TTS + Rhubarb), out/episodes/<slug>/*.srt|script.md; src/episodes/index.ts -> EPISODES, getEpisode(slug); src/episode/Episode.tsx (props {slug, format}); src/episode/scenePainters.ts, Overlays.tsx, Captions.tsx, layout.ts, paint.ts; voice order: scene.voice -> public/episodes/<slug>/<sceneId>.wav -> talkingHead footage audio -> Piper draft TTS"
+    "episodes": "episodes/<slug>.json (authoring manifest) -> pipeline/episode.py <slug> -> src/data/episodes/<slug>.json (resolved timing), public/episodes/<slug>/draft/*.wav|*.json (draft TTS + Rhubarb), out/episodes/<slug>/*.srt|script.md; src/episodes/index.ts -> EPISODES, getEpisode(slug); src/episode/Episode.tsx (props {slug, format}); src/episode/scenePainters.ts, Overlays.tsx, Captions.tsx, layout.ts, paint.ts; voice order: scene.voice -> public/episodes/<slug>/<sceneId>.wav -> talkingHead footage audio -> Piper draft TTS; per-scene `character` (geek|female|baby|godavari, default geek) picks the on-screen presenter for title/monologue/endcard scenes; draft TTS engine per episode via manifest \"tts\": \"en\" (default, Piper en voice reads caption text) or \"te\" (Piper te voice reads each caption's optional \"te\" Telugu-script line, romanized fallback warns; override with --tts en|te; voices via PIPER_VOICE / PIPER_TE_VOICE env, te default te_IN-venkatesh-medium)"
   },
   "compositions": [
     { "id": "GeekDemo", "file": "src/Demo.tsx", "format": "portrait", "frames": 261, "desc": "Original pipeline demo" },
@@ -191,15 +209,17 @@
     { "id": "GeekDoorAutumn", "file": "src/DoorDemo.tsx", "format": "portrait", "frames": 383, "weather": "autumn", "desc": "Door intro + outro, autumn" },
     { "id": "GeekDoorWindy", "file": "src/DoorDemo.tsx", "format": "portrait", "frames": 383, "weather": "windy", "desc": "Door intro + outro, windy" },
     { "id": "GeekDoorClear", "file": "src/DoorDemo.tsx", "format": "portrait", "frames": 383, "weather": "clear-night", "desc": "Door intro + outro, clear night" },
-    { "id": "SetGallery", "file": "src/SetGallery.tsx", "format": "portrait", "frames": 330, "desc": "Background library gallery: all 5 sets with camera moves and cast" },
+    { "id": "SetGallery", "file": "src/SetGallery.tsx", "format": "portrait", "frames": 396, "desc": "Background library gallery: all 6 sets with camera moves and cast" },
     { "id": "GeekDemoLandscape", "file": "src/Demo.tsx", "format": "landscape", "frames": 261, "desc": "Original pipeline demo, 16:9 native world" },
     { "id": "GeekFamilyLandscape", "file": "src/Family.tsx", "format": "landscape", "frames": 297, "desc": "Geek family draft, 16:9 native world" },
     { "id": "GeekDoorLandscape", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "snowy", "desc": "Door intro + outro, snowy, 16:9 native world" },
     { "id": "GeekDoorLandscapeAutumn", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "autumn", "desc": "Door intro + outro, autumn, 16:9 native world" },
     { "id": "GeekDoorLandscapeWindy", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "windy", "desc": "Door intro + outro, windy, 16:9 native world" },
     { "id": "GeekDoorLandscapeClear", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "clear-night", "desc": "Door intro + outro, clear night, 16:9 native world" },
-    { "id": "SetGalleryLandscape", "file": "src/SetGallery.tsx", "format": "landscape", "frames": 330, "desc": "Background library gallery, 16:9 native worlds" },
+    { "id": "SetGalleryLandscape", "file": "src/SetGallery.tsx", "format": "landscape", "frames": 396, "desc": "Background library gallery, 16:9 native worlds" },
     { "id": "Episode01Portrait", "file": "src/episode/Episode.tsx", "format": "portrait", "frames": 3267, "desc": "EP 01 — Never hand a deterministic task to a probabilistic model (9:16, draft VO, slug ep01-deterministic-vs-probabilistic)" },
-    { "id": "Episode01Landscape", "file": "src/episode/Episode.tsx", "format": "landscape", "frames": 3267, "desc": "EP 01 — Never hand a deterministic task to a probabilistic model (16:9, draft VO, slug ep01-deterministic-vs-probabilistic)" }
+    { "id": "Episode01Landscape", "file": "src/episode/Episode.tsx", "format": "landscape", "frames": 3267, "desc": "EP 01 — Never hand a deterministic task to a probabilistic model (16:9, draft VO, slug ep01-deterministic-vs-probabilistic)" },
+    { "id": "EpisodeG01Portrait", "file": "src/episode/Episode.tsx", "format": "portrait", "frames": 481, "desc": "GV 01 — Yaaandi yaandi na pereeemo yenkatratnam (9:16, godavari/Venkatratnam on paddy-field, Telugu draft VO, slug gv01-paddy-hello)" },
+    { "id": "EpisodeG01Landscape", "file": "src/episode/Episode.tsx", "format": "landscape", "frames": 481, "desc": "GV 01 — Yaaandi yaandi na pereeemo yenkatratnam (16:9, godavari/Venkatratnam on paddy-field, Telugu draft VO, slug gv01-paddy-hello)" }
   ]
 }

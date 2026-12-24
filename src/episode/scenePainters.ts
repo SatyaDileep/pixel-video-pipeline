@@ -150,7 +150,7 @@ export function drawTitleCard(ctx: Ctx, t: number, format: StageFormat, scene: R
     y: gy,
     scale: gs,
     gesture: "wave",
-    kind: "geek",
+    kind: scene.character ?? "geek",
     seed: 3,
     browRaise: 0.35,
     lookX: portrait ? 0 : -0.28,
@@ -585,6 +585,7 @@ export function drawMonologue(ctx: Ctx, t: number, format: StageFormat, scene: R
     lookX: look.x,
     lookY: look.y,
     browRaise: talking ? 0.26 : 0.06,
+    kind: scene.character ?? "geek",
   });
   drawScreenOverlay(ctx, t, W, H);
 }
@@ -759,7 +760,7 @@ export function drawEndcard(
     lookX: 0,
     lookY: gesture === "cheer" ? -0.16 : 0,
     jumpT: jumpT !== null && jumpT > 0 && jumpT < 1 ? jumpT : null,
-    kind: "geek",
+    kind: scene.character ?? "geek",
   });
 
   drawScreenOverlay(ctx, t, W, H);

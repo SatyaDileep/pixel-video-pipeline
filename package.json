@@ -28,7 +28,11 @@
     "ep01": "python pipeline/episode.py ep01-deterministic-vs-probabilistic",
     "render:ep01": "remotion render src/index.ts Episode01Portrait out/episodes/ep01-deterministic-vs-probabilistic/ep01-portrait.mp4 --codec=h264",
     "render:ep01:landscape": "remotion render src/index.ts Episode01Landscape out/episodes/ep01-deterministic-vs-probabilistic/ep01-landscape.mp4 --codec=h264",
-    "render:ep01:both": "npm run render:ep01 && npm run render:ep01:landscape"
+    "render:ep01:both": "npm run render:ep01 && npm run render:ep01:landscape",
+    "gv01": "python pipeline/episode.py gv01-paddy-hello",
+    "render:gv01": "remotion render src/index.ts EpisodeG01Portrait out/episodes/gv01-paddy-hello/gv01-portrait.mp4 --codec=h264",
+    "render:gv01:landscape": "remotion render src/index.ts EpisodeG01Landscape out/episodes/gv01-paddy-hello/gv01-landscape.mp4 --codec=h264",
+    "render:gv01:both": "npm run render:gv01 && npm run render:gv01:landscape"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",

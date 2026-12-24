@@ -209,6 +209,27 @@ function portraitSegments(): GallerySegment[] {
         ctx.restore();
       },
     },
+    {
+      set: "paddy-field",
+      weather: "clear-night",
+      cameraLabel: "BUND PUSH-IN",
+      camera: [
+        { t: 0, x: 270, y: 512, zoom: 1.0 },
+        { t: 2.2, x: 270, y: 548, zoom: 1.18 },
+      ],
+      actors: (ctx, local, t) => {
+        const g = gestureFor(local, "hips", "count");
+        const guy = actor("godavari", 270, 700, 1.0, t, {
+          gesture: g,
+          lookX: 0.05,
+          browRaise: g === "count" ? 0.34 : 0.2,
+          headTilt: g === "hips" ? 0.03 : -0.012,
+          lean: 0.01,
+        });
+        groundPool(ctx, guy.x, guy.y + 6, "rgba(255, 190, 90, 0.18)", 96);
+        drawCharacter(ctx, guy);
+      },
+    },
   ];
 }
 
@@ -335,6 +356,27 @@ function landscapeSegments(): GallerySegment[] {
         ctx.clip();
         drawCharacter(ctx, geek);
         ctx.restore();
+      },
+    },
+    {
+      set: "paddy-field",
+      weather: "clear-night",
+      cameraLabel: "BUND PUSH-IN",
+      camera: [
+        { t: 0, x: 480, y: 300, zoom: 1.02 },
+        { t: 2.2, x: 480, y: 322, zoom: 1.16 },
+      ],
+      actors: (ctx, local, t) => {
+        const g = gestureFor(local, "hips", "count");
+        const guy = actor("godavari", 480, 432, 0.68, t, {
+          gesture: g,
+          lookX: 0.05,
+          browRaise: g === "count" ? 0.34 : 0.2,
+          headTilt: g === "hips" ? 0.03 : -0.012,
+          lean: 0.01,
+        });
+        groundPool(ctx, guy.x, guy.y + 5, "rgba(255, 190, 90, 0.18)", 72);
+        drawCharacter(ctx, guy);
       },
     },
   ];

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "index": "G01",
+  "slug": "gv01-paddy-hello",
+  "series": "MODHALETTAMANTARA",
+  "episode": "GV 01",
+  "title": "Yaaandi yaandi na pereeemo yenkatratnam",
+  "shortTitle": "Modhalettamantara",
+  "channel": "MODHALETTAMANTARA",
+  "handle": "@modhalettamantara",
+  "music": null,
+  "tts": "te",
+  "note": "First video, script by channel owner (romanized East Godavari Telugu on screen; each caption's \"te\" field is the Telugu-script line spoken by the draft Telugu Piper voice te_IN-venkatesh). That draft voice speaks standard Telugu pronunciation of the dialect words — timing/lip-sync/look preview. For the real video: record intro.wav / story.wav / outro.wav (48 kHz mono) into public/episodes/gv01-paddy-hello/, re-run `py -3 pipeline/episode.py gv01-paddy-hello` (or npm run gv01), then `npm run render:gv01:both`. Presenter: godavari character (Venkatratnam) on the paddy-field set.",
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "character": "godavari",
+      "duration": 2.6,
+      "kicker": "MODHALETTAMANTARA // GV 01",
+      "lines": ["YAAANDI YAAANDI", "NA PEREEEMO", "YENKATRATNAM"],
+      "accent": "YENKATRATNAM",
+      "sub": "MAA URI KABURLU // MUCHATLU"
+    },
+    {
+      "id": "intro",
+      "type": "monologue",
+      "character": "godavari",
+      "set": "paddy-field",
+      "gesture": "hips",
+      "voiceDelay": 0.35,
+      "tail": 0.45,
+      "lineGap": 0.2,
+      "captions": [
+        { "text": "Yaaandi yaandi na pereeemo yenkatratnam", "accent": "yenkatratnam", "te": "యాండి యాండి నా పేరేమో యెంకట్రత్నం" },
+        { "text": "Andi, maadhi mariyadavaari paalem", "accent": "mariyadavaari paalem", "te": "అండి, మాది మర్యాదవారి పాలెం" }
+      ]
+    },
+    {
+      "id": "story",
+      "type": "monologue",
+      "character": "godavari",
+      "set": "paddy-field",
+      "gesture": "count",
+      "voiceDelay": 0.35,
+      "tail": 0.45,
+      "lineGap": 0.2,
+      "captions": [
+        { "text": "Andi.. nenu ma uri kaburlu muchatlu cheppadaniki vachanandi…", "accent": "kaburlu muchatlu", "te": "అండి.. నేను మా ఊరి కబుర్లు ముచ్చట్లు చెప్పడానికి వచ్చానండి…" },
+        { "text": "yaaandi, modhalettamantaraaaa", "accent": "modhalettamantaraaaa", "te": "యాండి, మొదలెట్టమంటారా!" }
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "endcard",
+      "character": "godavari",
+      "set": "paddy-field",
+      "gesture": "wave",
+      "voiceDelay": 0.35,
+      "tail": 0.7,
+      "lineGap": 0.2,
+      "headline": ["MODHALETTAMANTARA!"],
+      "next": "NEXT // GV 02: MAA URI KABURLU",
+      "cta": "SUBSCRIBE CHEYYANDI // SHARE CHEYYANDI",
+      "captions": [
+        { "text": "Modhalettamantaraaaa!", "accent": "Modhalettamantaraaaa", "te": "మొదలెట్టమంటారా!" }
+      ]
+    }
+  ]
+}

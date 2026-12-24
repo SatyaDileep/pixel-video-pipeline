@@ -1,6 +1,6 @@
 export type MouthShape = "X" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
 
-export type CharacterKind = "geek" | "female" | "baby";
+export type CharacterKind = "geek" | "female" | "baby" | "godavari";
 
 export type BabyMode = "crawl" | "sit" | "wave";
 
@@ -14,7 +14,10 @@ export type Gesture =
   | "wave"
   | "shock"
   | "cheer"
-  | "type";
+  | "type"
+  | "hips"
+  | "count"
+  | "laugh";
 
 export interface CharacterState {
   x: number;

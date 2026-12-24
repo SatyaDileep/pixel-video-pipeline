@@ -349,6 +349,11 @@ export function talkGesture(t: number, span: VoiceSpan, base: string): Gesture {
       return u < 0.75 ? "wave" : "explain";
     case "think":
       return "think";
+    case "hips":
+    case "count":
+    case "laugh":
+      // Regional poses hold for the whole line (the rig animates them).
+      return base as Gesture;
     default:
       return base as Gesture;
   }

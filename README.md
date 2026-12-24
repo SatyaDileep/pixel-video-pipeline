@@ -20,6 +20,7 @@ Code-driven **hi-bit pixel-art explainer videos**: a small geeky cast that walks
 | **Dynamic door intro/outro + seasons + set library** | `GeekDoor`, `GeekDoorAutumn`, `GeekDoorWindy`, `GeekDoorClear`, `SetGallery` | `out/door-*.mp4`, `out/set-gallery.mp4` | 12.75 s / 11.0 s |
 | **Landscape 16:9 native worlds** | `GeekDemoLandscape`, `GeekFamilyLandscape`, `GeekDoorLandscape`, `GeekDoorLandscapeAutumn`, `GeekDoorLandscapeWindy`, `GeekDoorLandscapeClear`, `SetGalleryLandscape` | `out/landscape/*.mp4` | same lengths |
 | **Episode pipeline + EP 01 draft** | `Episode01Portrait`, `Episode01Landscape` | `out/episodes/ep01-deterministic-vs-probabilistic/ep01-portrait.mp4`, `.../ep01-landscape.mp4` | ~115 s (draft VO) |
+| **Fun channel GV 01 + regional cast/set** | `EpisodeG01Portrait`, `EpisodeG01Landscape` | `out/episodes/gv01-paddy-hello/gv01-portrait.mp4`, `.../gv01-landscape.mp4` | ~16 s (Telugu draft VO, first real script) |
 
 > All voice lines so far are draft Piper TTS so lip-sync and timing can be tested. The production path is your recorded WAV.
 
@@ -40,6 +41,7 @@ Draft script: “Hey guys, we have the geek family. We will start entertaining y
   - `geek` — orange-hoodie geek (glasses, short spiky hair).
   - `female` — business-professional look: long hair with a gold hair clip, **no glasses**, cute/cool heart face with glossy amber eyes, tailored teal blazer with gold buttons + pink accents, blouse, pencil skirt, low heels.
   - `baby` — big head, small onesie body, **no glasses**, modes `crawl` / `sit` / `wave` only (never stands), same Rhubarb mouth shapes scaled down.
+  - `godavari` — East Godavari village guy for the fun channel: sun-tanned skin, moustache, side-parted flat village haircut (smooth skull-hugging dome + swept fringe, `hair: "village"` — deliberately not the geek's spiky short hair), checked shirt with rolled sleeves, kanduva towel over one shoulder, lungi (bordered wrap panel + legs) and chappals. Same adult rig/front+back; adds regional gestures `hips` (hands on hips, elbows out), `count` (finger-counting) and `laugh` (hands to belly).
 - **Home-office set** (`src/engine/houseSet.ts`): cool night workspace — moonlit window with skyline, LED ceiling strip, poster, shelf of books + pixel robot, centre desk with a scrolling code monitor, drawers, keyboard, steaming mug, plant, rug and drifting dust.
 - **Choreography** (`src/engine/familyTimeline.ts`): geek walks in left, female walks in right, geek greets (`wave → explain → point`), female explains/points, baby crawls in, sits, waves and delivers the punchline while the parents turn/listen.
 - **Mouth safety net**: `mouthFrom()` uses Rhubarb cues and falls back to a deterministic mouth cycle if a cue gap exists.
@@ -94,8 +96,9 @@ Draft script: “Hey guys, we have the geek family. We will start entertaining y
 | `whiteboard-room` | Bright studio: animated explainer whiteboard (flow boxes, sticky notes, growing bar chart, live line graph), daylight window, bookshelf, bunting, pendant lamps, rug, big plant | no (daylight) |
 | `server-room` | Data-centre aisle: two racks with blinking LEDs, glowing core portal behind the presenter position, cable trays, grid floor, foreground cables | no |
 | `cozy-kitchen` | Warm night kitchen: gingham-curtained weather window, steaming kettle + pot on the range, farmhouse sink, open shelves, checkered floor, braided rug | yes (window + light) |
+| `paddy-field` | Godavari morning: coconut palms, tiny village + gopuram on the horizon, haystacks, young paddy rows with water glints, mud bund path. Daylight baked in | no (daylight) |
 
-- `SetGallery` (`src/shots/gallery.ts` + `src/SetGallery.tsx`, 11 s) cycles all five sets with a camera move and cast moment each, rendering set labels/descriptions from the manifest.
+- `SetGallery` (`src/shots/gallery.ts` + `src/SetGallery.tsx`, 13.2 s) cycles all six sets with a camera move and cast moment each, rendering set labels/descriptions from the manifest. The `paddy-field` segment stars the `godavari` character doing the new `hips`/`count` gestures.
 
 ### Dual format: portrait 9:16 + landscape 16:9 (new)
 
@@ -113,7 +116,7 @@ Every shot and set is available in both orientations. The 16:9 versions are **na
 - **Family / demo** — `getFamilyState(t, format?)` + `drawFamily(ctx, t, format?)`: landscape spreads geek (x≈246), baby (centre) and female (x≈718) across the floor line. `getDemoState(t, format?)` + `drawDemo(ctx, t, format?)` reposition the synthwave host, confetti and spotlight on the wider stage.
 - **Gallery** — `getGallerySegments(format)`, `galleryAt(t, format?)`, `drawGallery(ctx, t, format?)`: portrait and landscape each have their own five camera moves + cast blocking.
 - **Components** — `Demo.tsx`, `Family.tsx`, `DoorDemo.tsx`, `SetGallery.tsx` each take `format?: "portrait" | "landscape"` (default portrait); canvas = stage size, `AbsoluteFill` = output size, root gets class `landscape` in 16:9 so `styles.css` shrinks/re-anchors the HUD and caption plates. Landscape gallery uses a left-anchored info card so it never covers the cast.
-- **Manifest** — `src/data/library.json` now carries `formats`, `landscape` layout + weather for every set, landscape camera keys (`*-landscape`), `formats` on shots, and the full 14-composition list.
+- **Manifest** — `src/data/library.json` now carries `formats`, `landscape` layout + weather for every set, landscape camera keys (`*-landscape`), `formats` on shots, and the full 18-composition list.
 
 ## Episodes: manifest-driven explainer pipeline (new)
 
@@ -174,6 +177,12 @@ Recorded WAVs are 48 kHz mono 16-bit (44.1 kHz stereo works too), tightly trimme
 
 The clip scene expects a 16:9 screen recording (`clip-wand.mp4`) of the Content Crafting Wand. Pin positions are normalized (`x`, `y` in 0..1) inside the video window in the manifest, and the note cards pop in when their caption index is reached.
 
+### Per-scene character + the fun-channel pilot (GV 01)
+
+Scenes that show a presenter (`title`, `monologue`, `endcard`) now take an optional **`character`** field — `"geek"` (default) | `"female"` | `"baby"` | `"godavari"` — resolved by the builder (unknown values fail the build) and honoured by the painters. EP 01 is unchanged (`geek` everywhere).
+
+The second channel (**modhalettamantara**) reuses the same pipeline solo-to-camera: **`episodes/gv01-paddy-hello.json`** is the first video — Venkatratnam (`godavari`, `hips` then `count` gestures) introducing himself on the **`paddy-field`** set ("Yaaandi yaandi na pereeemo yenkatratnam… modhalettamantaraaaa"), romanized-Telugu captions (the pixel font is Latin-only; Telugu script would need a second caption font, deliberately deferred). To replace the draft VO with your own voice, record `public/episodes/gv01-paddy-hello/{intro,story,outro}.wav`, re-run the builder (`npm run gv01`; on this machine `py -3 pipeline/episode.py gv01-paddy-hello` if the `python` alias is broken), then `npm run render:gv01:both`. Draft VO for this channel is the **Telugu Piper voice** (`te_IN-venkatesh-medium`, male; maya/padmavathi also on this machine — all need their `.onnx.json` configs beside the models, from `rhasspy/piper-voices` under `te/te_IN/<name>/medium/`): the manifest sets `"tts": "te"` and each caption carries a `"te"` Telugu-script line (on-screen captions stay romanized), so the draft voice speaks actual Telugu — standard pronunciation of the dialect words as written, which is as close to Godavari dialect as an off-the-shelf TTS gets. Missing `te` lines fall back to the romanized text with a builder warning; `--tts en|te` overrides per build, `PIPER_TE_VOICE` overrides the voice file. The production path remains your recorded voice, as with EP 01.
+
 ## Run it
 
 Requirements already installed on this machine: Node ≥ 18, npm, ffmpeg, Python 3.13, Rhubarb Lip Sync 1.14.0 at `F:\Coding\tools\rhubarb\Rhubarb-Lip-Sync-1.14.0-Windows\rhubarb.exe`.
@@ -203,9 +212,15 @@ npm run episode -- ep01-deterministic-vs-probabilistic   # or: npm run ep01
 npm run render:ep01             # Episode01Portrait  -> out/episodes/.../ep01-portrait.mp4
 npm run render:ep01:landscape   # Episode01Landscape -> out/episodes/.../ep01-landscape.mp4
 npm run render:ep01:both        # both formats, sequentially
+
+# Fun channel pilot (godavari character on paddy-field, romanized Telugu captions)
+npm run gv01                    # build gv01-paddy-hello (or: py -3 pipeline/episode.py gv01-paddy-hello)
+npm run render:gv01             # EpisodeG01Portrait  -> out/episodes/gv01-paddy-hello/gv01-portrait.mp4
+npm run render:gv01:landscape   # EpisodeG01Landscape -> out/episodes/gv01-paddy-hello/gv01-landscape.mp4
+npm run render:gv01:both        # both formats, sequentially
 ```
 
-Builder flags: `python pipeline/episode.py <slug> --force-tts --length-scale 1.0`; `--list` lists manifests, `--all` builds every episode. Environment overrides: `PIPER_VOICE`, `RHUBARB`, `PIPER` (executable lookup first). Stills for an episode:
+Builder flags: `python pipeline/episode.py <slug> --force-tts --length-scale 1.0 --tts auto|en|te`; `--list` lists manifests, `--all` builds every episode. Environment overrides: `PIPER_VOICE`, `PIPER_TE_VOICE`, `RHUBARB`, `PIPER` (executable lookup first). Stills for an episode:
 
 ```bash
 npx remotion still src/index.ts Episode01Portrait out/ep-portrait-still.png --frame=45
@@ -229,7 +244,8 @@ npx remotion still src/index.ts SetGalleryLandscape out/still-landscape.png --fr
 ```
 geek-explainer/
 ├─ episodes/              # authoring manifests, one JSON per episode
-│  └─ ep01-deterministic-vs-probabilistic.json
+│  ├─ ep01-deterministic-vs-probabilistic.json
+│  └─ gv01-paddy-hello.json   # fun-channel pilot template (godavari + paddy-field)
 ├─ pipeline/
 │  └─ episode.py          # manifest -> draft/recorded VO + Rhubarb + resolved timing + SRT/script
 ├─ public/
@@ -263,7 +279,7 @@ geek-explainer/
 │  │  ├─ format.ts        # StageFormat, FORMATS, getFormat (portrait 9:16 / landscape 16:9)
 │  │  ├─ types.ts         # MouthShape, Gesture, CharacterState (turn, kind…), captions
 │  │  ├─ draw.ts          # math/easing, rounded shapes, capsules, IK, hash
-│  │  ├─ character.ts     # cast rigs: geek, female (front/back/turn), baby
+│  │  ├─ character.ts     # cast rigs: geek, female, godavari (front/back/turn), baby
 │  │  ├─ camera.ts        # CameraKey, sampleCamera, withShake, renderWorld/blitWorld (stage-sized)
 │  │  ├─ weather.ts       # snow / wind / leaves / weather presets
 │  │  ├─ houseSet.ts      # home office set (weather-aware window), portrait
@@ -281,7 +297,8 @@ geek-explainer/
 │     ├─ houseExteriorLandscape.ts # wide-yard exterior + HOUSE_DOOR_LANDSCAPE
 │     ├─ whiteboardRoom.ts / whiteboardRoomLandscape.ts
 │     ├─ serverRoom.ts / serverRoomLandscape.ts
-│     └─ cozyKitchen.ts / cozyKitchenLandscape.ts
+│     ├─ cozyKitchen.ts / cozyKitchenLandscape.ts
+│     └─ paddyField.ts / paddyFieldLandscape.ts   # Godavari paddy rows + bund path
 └─ out/                   # renders (gitignored)
 ```
 
