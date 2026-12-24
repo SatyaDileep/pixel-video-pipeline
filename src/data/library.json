@@ -181,7 +181,8 @@
     "characters": "src/engine/character.ts -> drawCharacter(ctx, state); state.turn 0=front..1=back animates the spin; gestures include 'type' for back-at-desk; baby uses babyMode 'crawl'|'sit'|'wave'",
     "shots": "src/shots/door.ts -> drawDoorIntro(ctx, t, weather, kind?, format?), drawDoorOutro(ctx, t, weather, format?), getDoorIntroCaption / getDoorOutroCaption / getDoorCombinedCaption, DOOR_* timing constants; src/shots/gallery.ts -> drawGallery(ctx, t, format?), galleryAt(t, format?), GALLERY_SEGMENTS, GALLERY_SEGMENTS_LANDSCAPE, getGallerySegments(format)",
     "family": "src/engine/familyTimeline.ts -> getFamilyState(t, format?), FAMILY_DURATION/FAMILY_FRAMES, line times; src/engine/family.ts -> drawFamily(ctx, t, format?); src/engine/demoTimeline.ts -> getDemoState(t, format?); src/engine/demo.ts -> drawDemo(ctx, t, format?)",
-    "compositionPattern": "src/Demo.tsx, src/Family.tsx, src/DoorDemo.tsx and src/SetGallery.tsx all accept a `format` prop ('portrait' default | 'landscape'): canvas is stageW x stageH, AbsoluteFill is outputW x outputH, the root gets class `landscape` in 16:9 (src/styles.css `.landscape ...` overrides shrink/re-anchor HUD + caption plates), Press Start 2P via FontFace + delayRender"
+    "compositionPattern": "src/Demo.tsx, src/Family.tsx, src/DoorDemo.tsx and src/SetGallery.tsx all accept a `format` prop ('portrait' default | 'landscape'): canvas is stageW x stageH, AbsoluteFill is outputW x outputH, the root gets class `landscape` in 16:9 (src/styles.css `.landscape ...` overrides shrink/re-anchor HUD + caption plates), Press Start 2P via FontFace + delayRender",
+    "episodes": "episodes/<slug>.json (authoring manifest) -> pipeline/episode.py <slug> -> src/data/episodes/<slug>.json (resolved timing), public/episodes/<slug>/draft/*.wav|*.json (draft TTS + Rhubarb), out/episodes/<slug>/*.srt|script.md; src/episodes/index.ts -> EPISODES, getEpisode(slug); src/episode/Episode.tsx (props {slug, format}); src/episode/scenePainters.ts, Overlays.tsx, Captions.tsx, layout.ts, paint.ts; voice order: scene.voice -> public/episodes/<slug>/<sceneId>.wav -> talkingHead footage audio -> Piper draft TTS"
   },
   "compositions": [
     { "id": "GeekDemo", "file": "src/Demo.tsx", "format": "portrait", "frames": 261, "desc": "Original pipeline demo" },
@@ -197,6 +198,8 @@
     { "id": "GeekDoorLandscapeAutumn", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "autumn", "desc": "Door intro + outro, autumn, 16:9 native world" },
     { "id": "GeekDoorLandscapeWindy", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "windy", "desc": "Door intro + outro, windy, 16:9 native world" },
     { "id": "GeekDoorLandscapeClear", "file": "src/DoorDemo.tsx", "format": "landscape", "frames": 383, "weather": "clear-night", "desc": "Door intro + outro, clear night, 16:9 native world" },
-    { "id": "SetGalleryLandscape", "file": "src/SetGallery.tsx", "format": "landscape", "frames": 330, "desc": "Background library gallery, 16:9 native worlds" }
+    { "id": "SetGalleryLandscape", "file": "src/SetGallery.tsx", "format": "landscape", "frames": 330, "desc": "Background library gallery, 16:9 native worlds" },
+    { "id": "Episode01Portrait", "file": "src/episode/Episode.tsx", "format": "portrait", "frames": 3267, "desc": "EP 01 — Never hand a deterministic task to a probabilistic model (9:16, draft VO, slug ep01-deterministic-vs-probabilistic)" },
+    { "id": "Episode01Landscape", "file": "src/episode/Episode.tsx", "format": "landscape", "frames": 3267, "desc": "EP 01 — Never hand a deterministic task to a probabilistic model (16:9, draft VO, slug ep01-deterministic-vs-probabilistic)" }
   ]
 }

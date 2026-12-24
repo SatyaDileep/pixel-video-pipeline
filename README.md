@@ -19,6 +19,7 @@ Code-driven **hi-bit pixel-art explainer videos**: a small geeky cast that walks
 | Geek family draft | `GeekFamily` | `out/family-draft.mp4` | 9.9 s |
 | **Dynamic door intro/outro + seasons + set library** | `GeekDoor`, `GeekDoorAutumn`, `GeekDoorWindy`, `GeekDoorClear`, `SetGallery` | `out/door-*.mp4`, `out/set-gallery.mp4` | 12.75 s / 11.0 s |
 | **Landscape 16:9 native worlds** | `GeekDemoLandscape`, `GeekFamilyLandscape`, `GeekDoorLandscape`, `GeekDoorLandscapeAutumn`, `GeekDoorLandscapeWindy`, `GeekDoorLandscapeClear`, `SetGalleryLandscape` | `out/landscape/*.mp4` | same lengths |
+| **Episode pipeline + EP 01 draft** | `Episode01Portrait`, `Episode01Landscape` | `out/episodes/ep01-deterministic-vs-probabilistic/ep01-portrait.mp4`, `.../ep01-landscape.mp4` | ~115 s (draft VO) |
 
 > All voice lines so far are draft Piper TTS so lip-sync and timing can be tested. The production path is your recorded WAV.
 
@@ -114,6 +115,65 @@ Every shot and set is available in both orientations. The 16:9 versions are **na
 - **Components** — `Demo.tsx`, `Family.tsx`, `DoorDemo.tsx`, `SetGallery.tsx` each take `format?: "portrait" | "landscape"` (default portrait); canvas = stage size, `AbsoluteFill` = output size, root gets class `landscape` in 16:9 so `styles.css` shrinks/re-anchors the HUD and caption plates. Landscape gallery uses a left-anchored info card so it never covers the cast.
 - **Manifest** — `src/data/library.json` now carries `formats`, `landscape` layout + weather for every set, landscape camera keys (`*-landscape`), `formats` on shots, and the full 14-composition list.
 
+## Episodes: manifest-driven explainer pipeline (new)
+
+Episodes are authored as JSON, built by a Python pipeline, and rendered by one generic Remotion `Episode` component. Every episode gets both a portrait and a landscape composition automatically.
+
+```
+episodes/<slug>.json                         authoring manifest (you edit this)
+        │  python pipeline/episode.py <slug>
+        ▼
+public/episodes/<slug>/draft/<scene>.wav     draft Piper VO (or audio extracted from talking-head footage)
+public/episodes/<slug>/draft/<scene>.json    Rhubarb mouth cues
+src/data/episodes/<slug>.json                resolved timing manifest consumed by Remotion
+out/episodes/<slug>/<slug>.srt               caption sidecar (silent viewing)
+out/episodes/<slug>/script.md                readable VO script + shot list
+        │  remotion render ... Episode01Portrait / Episode01Landscape
+        ▼
+out/episodes/<slug>/<episode>-portrait.mp4   1080×1920
+out/episodes/<slug>/<episode>-landscape.mp4  1920×1080
+```
+
+### Voice resolution (per scene, first hit wins)
+
+1. `scene.voice` — explicit path relative to `public/`, if the file exists.
+2. **Recorded VO** — `public/episodes/<slug>/<sceneId>.wav`.
+3. `talkingHead` only — audio is extracted from the footage file when it exists (`voiceDelay` becomes `footageVoiceDelay`, default `0`).
+4. **Draft TTS** — Piper synthesizes one clip per caption line, trims silence, concatenates with `lineGap`, and caches each line under `draft/_tts/` (hash of voice + speed + text). Captions therefore get exact per-line timings in draft mode.
+
+Drop real recordings and footage in place, re-run the builder, and the same manifest switches to them with no edits. Rhubarb generates lip-sync cues for `monologue` and `endcard` scenes; recorded VO captions are approximated proportionally across the scene until word-level alignment is added.
+
+### Scene types
+
+| type | What is drawn | Extra fields |
+|---|---|---|
+| `title` | Pixel title card with kicker chip, accent line, bracketed headline and waving geek | `duration`, `kicker`, `lines`, `accent`, `sub` |
+| `monologue` | Pixel geek on a set, lip-synced and gesturing to the VO; captions below | `set`, `gesture` |
+| `diagram` | `split` (two buckets + verdict banner) or `three` (three move cards) templates with staggered reveals | `template`, `title`, `subtitle`, `cards[]`, `verdict?` |
+| `talkingHead` | Real face footage inside a pixel CRT monitor, nameplate, EQ, reacting mascot; placeholder until footage exists | `footage.src`, `nameplate`, optional `useFootageAudio` |
+| `clip` | Screen recording in a pixel browser frame with pinned markers + field-notes column; placeholder until the clip exists | `clip.src`, `clip.label`, `clip.url`, `notes[]` |
+| `endcard` | Big closing statement, next-episode pill, handle, cheering geek | `headline[]`, `next`, `cta`, `set`, `gesture` |
+
+Common scene fields: `id`, `type`, `captions[{ text, accent }]` (or `narration`), `voiceDelay`, `tail`, `lineGap`, `voiceGain`. `revealAt` on diagram cards / notes / verdict accepts a caption index (or `"start"` / `"end"`). Title scenes need no VO.
+
+### Episode 1 — *Never hand a deterministic task to a probabilistic model*
+
+Authoring manifest: `episodes/ep01-deterministic-vs-probabilistic.json`.
+
+| # | scene | type | Duration (draft) | Asset to drop for production |
+|---|---|---|---|---|
+| 1 | `title` | `title` | 2.9 s | — |
+| 2 | `hook` | `monologue` | ~16 s | `public/episodes/ep01-deterministic-vs-probabilistic/hook.wav` |
+| 3 | `split` | `diagram` (`TWO BUCKETS`) | ~22 s | `.../split.wav` |
+| 4 | `three` | `diagram` (`THREE MOVES`) | ~19 s | `.../three.wav` |
+| 5 | `face` | `talkingHead` | ~15 s | `public/episodes/ep01/face-intro.mp4` + `.../face.wav` |
+| 6 | `clip` | `clip` | ~17 s | `public/episodes/ep01/clip-wand.mp4` + `.../clip.wav` |
+| 7 | `outro` | `endcard` | ~23 s | `.../outro.wav` |
+
+Recorded WAVs are 48 kHz mono 16-bit (44.1 kHz stereo works too), tightly trimmed; name each file after its scene id. For `face`, if no `face.wav` is supplied, the builder extracts the footage audio and uses that as the VO. `clip` always uses separate narration so the screen recording stays muted.
+
+The clip scene expects a 16:9 screen recording (`clip-wand.mp4`) of the Content Crafting Wand. Pin positions are normalized (`x`, `y` in 0..1) inside the video window in the manifest, and the note cards pop in when their caption index is reached.
+
 ## Run it
 
 Requirements already installed on this machine: Node ≥ 18, npm, ffmpeg, Python 3.13, Rhubarb Lip Sync 1.14.0 at `F:\Coding\tools\rhubarb\Rhubarb-Lip-Sync-1.14.0-Windows\rhubarb.exe`.
@@ -137,6 +197,19 @@ npm run render:door:autumn:landscape # GeekDoorLandscapeAutumn
 npm run render:door:windy:landscape  # GeekDoorLandscapeWindy
 npm run render:door:clear:landscape  # GeekDoorLandscapeClear
 npm run render:gallery:landscape     # SetGalleryLandscape
+
+# Episodes (manifest -> VO/lipsync/timing -> portrait + landscape renders)
+npm run episode -- ep01-deterministic-vs-probabilistic   # or: npm run ep01
+npm run render:ep01             # Episode01Portrait  -> out/episodes/.../ep01-portrait.mp4
+npm run render:ep01:landscape   # Episode01Landscape -> out/episodes/.../ep01-landscape.mp4
+npm run render:ep01:both        # both formats, sequentially
+```
+
+Builder flags: `python pipeline/episode.py <slug> --force-tts --length-scale 1.0`; `--list` lists manifests, `--all` builds every episode. Environment overrides: `PIPER_VOICE`, `RHUBARB`, `PIPER` (executable lookup first). Stills for an episode:
+
+```bash
+npx remotion still src/index.ts Episode01Portrait out/ep-portrait-still.png --frame=45
+npx remotion still src/index.ts Episode01Landscape out/ep-landscape-still.png --frame=45
 ```
 
 Stills for any composition/props:
@@ -155,20 +228,35 @@ npx remotion still src/index.ts SetGalleryLandscape out/still-landscape.png --fr
 
 ```
 geek-explainer/
+├─ episodes/              # authoring manifests, one JSON per episode
+│  └─ ep01-deterministic-vs-probabilistic.json
+├─ pipeline/
+│  └─ episode.py          # manifest -> draft/recorded VO + Rhubarb + resolved timing + SRT/script
 ├─ public/
 │  ├─ fonts/PressStart2P-Regular.ttf
 │  ├─ demo/               # demo audio.wav, dialog.txt, lipsync.json
 │  ├─ family/             # family draft clips: geek / female / baby wav + Rhubarb json
-│  └─ door/               # intro.wav, outro.wav + dialog + Rhubarb json
+│  ├─ door/               # intro.wav, outro.wav + dialog + Rhubarb json
+│  └─ episodes/           # per-episode VO, footage/clips, draft TTS + lipsync (generated)
 ├─ src/
+│  ├─ episode/
+│  │  ├─ types.ts         # resolved-episode types
+│  │  ├─ layout.ts        # stage-space rects for clip browser + talking-head monitor
+│  │  ├─ paint.ts         # pixel text/wrapping/panels/backdrop/mascot helpers
+│  │  ├─ scenePainters.ts # title, diagram, monologue, talking-head, clip, endcard painters
+│  │  ├─ Overlays.tsx     # OffthreadVideo footage/clip overlays, browser chrome, pins, field notes
+│  │  ├─ Captions.tsx     # scene-local caption selection
+│  │  └─ Episode.tsx      # font gate, scene sequencing, HUD, audio
+│  ├─ episodes/index.ts   # static registry of resolved manifests
 │  ├─ Demo.tsx            # demo composition
 │  ├─ Family.tsx          # geek-family composition
 │  ├─ DoorDemo.tsx        # door intro+outro composition (weather prop)
 │  ├─ SetGallery.tsx      # background library gallery
-│  ├─ Root.tsx            # all registered compositions
+│  ├─ Root.tsx            # all registered compositions (includes Episode01Portrait / Episode01Landscape)
 │  ├─ styles.css
 │  ├─ data/
 │  │  ├─ library.json     # ★ compact asset/shot/camera manifest
+│  │  ├─ episodes/        # resolved timing manifests (generated by pipeline/episode.py)
 │  │  └─ *-lipsync.json   # Rhubarb mouth cues
 │  ├─ engine/
 │  │  ├─ constants.ts     # portrait stage/output sizes, fps
@@ -206,18 +294,20 @@ geek-explainer/
 
 ## Next
 
-1. **Storyboard schema + script generator** — `idea.txt` or `script.md` → beats `{vo, onScreenText, set, weather, palette, props, characters, actions, camera, fx}`.
-2. **Your voice path** — record `public/<slug>/audio.wav` → Rhubarb mouth cues + word timestamps → timeline JSON.
-3. **More shots** — reusable `walk-in`, `point-at-board`, `desk-talking`, `weather-transition` templates built on the camera rig and set registry.
-4. **Storyboard-driven `Explainer` composition** that renders any storyboard from the manifest.
-5. **Packaging** — `out/<slug>/video.mp4`, `captions.srt`, `thumbnail.png`, `script.md`, `storyboard.json`.
-6. **QA gates** — hook length, duration, caption overflow, off-stage characters, loudness, contact sheets per scene.
+1. **Word-level caption alignment** for recorded VO (Whisper or forced alignment) so recorded scenes get per-line caption timings instead of proportional splits.
+2. **Script generator** — `idea.txt` → authoring manifest (captions, accents, sets, cards, notes) with the same schema as `episodes/*.json`.
+3. **More episode templates** — teardown screenshots/callouts, before/after builders, chapter cards, and optional music bed.
+4. **More shots** — reusable `walk-in`, `point-at-board`, `desk-talking`, `weather-transition` templates built on the camera rig and set registry.
+5. **Packaging** — thumbnail stills, `captions.srt` sidecars (already emitted by the episode builder), and a per-episode contact sheet for QA.
+6. **QA gates** — hook length, caption overflow, loudness, contact sheets per scene.
 
 ## Recording your own voice (for the production pass)
 
-- One WAV per video: **48 kHz mono 16-bit** (44.1 kHz stereo also works).
-- Read naturally; leave ~0.5 s of silence at the start and end. Pause briefly between sentences so captions split cleanly.
-- Put it under `public/<slug>/audio.wav`. Rhubarb generates the mouth cues; Whisper generates word timestamps for captions and action beats.
+- One WAV per scene: **48 kHz mono 16-bit** (44.1 kHz stereo works too), named after the scene id.
+- Put them in `public/episodes/<slug>/<sceneId>.wav` (for EP 01: `hook.wav`, `split.wav`, `three.wav`, `face.wav`, `clip.wav`, `outro.wav`).
+- Read naturally and keep the recording tight (trim long lead/tail silence). Pause where captions should change; captions are authored per line in the manifest.
+- Re-run the builder after recording: it picks the WAVs up automatically, runs Rhubarb, recalculates scene timings and rewrites the resolved manifest + SRT + script. Then re-render both formats.
+- For the real face clip and screen recording, drop `face-intro.mp4` and `clip-wand.mp4` into `public/episodes/ep01/` (16:9 or vertical both work; the talking-head window uses object-fit cover).
 
 ## Credits / licenses
 

@@ -1,0 +1,1645 @@
+{
+  "version": 1,
+  "builder": "pipeline/episode.py",
+  "slug": "ep01-deterministic-vs-probabilistic",
+  "index": "01",
+  "compositionBase": "Episode01",
+  "series": "THE CONDUCTOR",
+  "episode": "EP 01",
+  "title": "Never hand a deterministic task to a probabilistic model",
+  "shortTitle": "Deterministic vs Probabilistic",
+  "channel": "SATYA DILEEP",
+  "handle": "@satyadileep",
+  "fps": 30,
+  "totalFrames": 3267,
+  "duration": 108.9,
+  "music": null,
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "duration": 2.9,
+      "kicker": "THE FIRST RULE // EP 01",
+      "lines": [
+        "NEVER HAND A",
+        "DETERMINISTIC TASK",
+        "TO A",
+        "PROBABILISTIC MODEL"
+      ],
+      "accent": "PROBABILISTIC MODEL",
+      "sub": "TASTE OVER TOOLS // SATYA DILEEP",
+      "index": 0,
+      "fromFrame": 0,
+      "durationInFrames": 87,
+      "voice": null,
+      "voiceDelay": 0.0,
+      "captions": [],
+      "lipsync": null
+    },
+    {
+      "id": "hook",
+      "type": "monologue",
+      "set": "whiteboard-room",
+      "gesture": "explain",
+      "voiceDelay": 0.35,
+      "tail": 0.45,
+      "lineGap": 0.18,
+      "index": 1,
+      "fromFrame": 87,
+      "durationInFrames": 462,
+      "duration": 15.4,
+      "voice": {
+        "src": "episodes/ep01-deterministic-vs-probabilistic/draft/hook.wav",
+        "duration": 14.596,
+        "gain": 1.0,
+        "mode": "draft"
+      },
+      "captions": [
+        {
+          "start": 0.35,
+          "end": 2.238,
+          "text": "Hey builders. Quick question.",
+          "accent": "Quick question"
+        },
+        {
+          "start": 2.418,
+          "end": 5.092,
+          "text": "Would you ask a brilliant improviser to do your taxes?",
+          "accent": "your taxes"
+        },
+        {
+          "start": 5.272,
+          "end": 6.127,
+          "text": "Exactly.",
+          "accent": "Exactly"
+        },
+        {
+          "start": 6.307,
+          "end": 8.349,
+          "text": "So why hand probabilistic models",
+          "accent": "probabilistic models"
+        },
+        {
+          "start": 8.529,
+          "end": 10.038,
+          "text": "tasks with one right answer?",
+          "accent": "one right answer"
+        },
+        {
+          "start": 10.218,
+          "end": 13.238,
+          "text": "Here's the rule: never hand a deterministic task",
+          "accent": "never hand"
+        },
+        {
+          "start": 13.418,
+          "end": 14.947,
+          "text": "to a probabilistic model.",
+          "accent": "probabilistic model"
+        }
+      ],
+      "lipsync": {
+        "metadata": {
+          "duration": 14.59
+        },
+        "mouthCues": [
+          {
+            "start": 0.0,
+            "end": 0.03,
+            "value": "X"
+          },
+          {
+            "start": 0.03,
+            "end": 0.15,
+            "value": "B"
+          },
+          {
+            "start": 0.15,
+            "end": 0.23,
+            "value": "A"
+          },
+          {
+            "start": 0.23,
+            "end": 0.45,
+            "value": "B"
+          },
+          {
+            "start": 0.45,
+            "end": 0.66,
+            "value": "E"
+          },
+          {
+            "start": 0.66,
+            "end": 0.8,
+            "value": "B"
+          },
+          {
+            "start": 0.8,
+            "end": 0.92,
+            "value": "X"
+          },
+          {
+            "start": 0.92,
+            "end": 1.04,
+            "value": "B"
+          },
+          {
+            "start": 1.04,
+            "end": 1.11,
+            "value": "F"
+          },
+          {
+            "start": 1.11,
+            "end": 1.25,
+            "value": "B"
+          },
+          {
+            "start": 1.25,
+            "end": 1.39,
+            "value": "F"
+          },
+          {
+            "start": 1.39,
+            "end": 1.46,
+            "value": "C"
+          },
+          {
+            "start": 1.46,
+            "end": 1.6,
+            "value": "B"
+          },
+          {
+            "start": 1.6,
+            "end": 1.81,
+            "value": "C"
+          },
+          {
+            "start": 1.81,
+            "end": 2.1,
+            "value": "B"
+          },
+          {
+            "start": 2.1,
+            "end": 2.32,
+            "value": "F"
+          },
+          {
+            "start": 2.32,
+            "end": 2.38,
+            "value": "E"
+          },
+          {
+            "start": 2.38,
+            "end": 2.63,
+            "value": "C"
+          },
+          {
+            "start": 2.63,
+            "end": 2.71,
+            "value": "A"
+          },
+          {
+            "start": 2.71,
+            "end": 2.86,
+            "value": "B"
+          },
+          {
+            "start": 2.86,
+            "end": 2.93,
+            "value": "H"
+          },
+          {
+            "start": 2.93,
+            "end": 3.07,
+            "value": "C"
+          },
+          {
+            "start": 3.07,
+            "end": 3.28,
+            "value": "B"
+          },
+          {
+            "start": 3.28,
+            "end": 3.37,
+            "value": "A"
+          },
+          {
+            "start": 3.37,
+            "end": 3.44,
+            "value": "B"
+          },
+          {
+            "start": 3.44,
+            "end": 3.5,
+            "value": "G"
+          },
+          {
+            "start": 3.5,
+            "end": 3.57,
+            "value": "C"
+          },
+          {
+            "start": 3.57,
+            "end": 3.78,
+            "value": "B"
+          },
+          {
+            "start": 3.78,
+            "end": 4.06,
+            "value": "F"
+          },
+          {
+            "start": 4.06,
+            "end": 4.13,
+            "value": "B"
+          },
+          {
+            "start": 4.13,
+            "end": 4.34,
+            "value": "C"
+          },
+          {
+            "start": 4.34,
+            "end": 4.41,
+            "value": "B"
+          },
+          {
+            "start": 4.41,
+            "end": 4.55,
+            "value": "C"
+          },
+          {
+            "start": 4.55,
+            "end": 4.69,
+            "value": "B"
+          },
+          {
+            "start": 4.69,
+            "end": 4.95,
+            "value": "X"
+          },
+          {
+            "start": 4.95,
+            "end": 5.16,
+            "value": "B"
+          },
+          {
+            "start": 5.16,
+            "end": 5.3,
+            "value": "C"
+          },
+          {
+            "start": 5.3,
+            "end": 5.72,
+            "value": "B"
+          },
+          {
+            "start": 5.72,
+            "end": 5.98,
+            "value": "X"
+          },
+          {
+            "start": 5.98,
+            "end": 6.1,
+            "value": "B"
+          },
+          {
+            "start": 6.1,
+            "end": 6.17,
+            "value": "E"
+          },
+          {
+            "start": 6.17,
+            "end": 6.31,
+            "value": "F"
+          },
+          {
+            "start": 6.31,
+            "end": 6.59,
+            "value": "C"
+          },
+          {
+            "start": 6.59,
+            "end": 6.66,
+            "value": "B"
+          },
+          {
+            "start": 6.66,
+            "end": 6.78,
+            "value": "A"
+          },
+          {
+            "start": 6.78,
+            "end": 6.8,
+            "value": "B"
+          },
+          {
+            "start": 6.8,
+            "end": 6.87,
+            "value": "A"
+          },
+          {
+            "start": 6.87,
+            "end": 6.94,
+            "value": "C"
+          },
+          {
+            "start": 6.94,
+            "end": 7.01,
+            "value": "A"
+          },
+          {
+            "start": 7.01,
+            "end": 7.36,
+            "value": "B"
+          },
+          {
+            "start": 7.36,
+            "end": 7.43,
+            "value": "C"
+          },
+          {
+            "start": 7.43,
+            "end": 7.5,
+            "value": "B"
+          },
+          {
+            "start": 7.5,
+            "end": 7.58,
+            "value": "A"
+          },
+          {
+            "start": 7.58,
+            "end": 7.65,
+            "value": "D"
+          },
+          {
+            "start": 7.65,
+            "end": 7.92,
+            "value": "B"
+          },
+          {
+            "start": 7.92,
+            "end": 8.08,
+            "value": "X"
+          },
+          {
+            "start": 8.08,
+            "end": 8.22,
+            "value": "B"
+          },
+          {
+            "start": 8.22,
+            "end": 8.36,
+            "value": "C"
+          },
+          {
+            "start": 8.36,
+            "end": 8.57,
+            "value": "B"
+          },
+          {
+            "start": 8.57,
+            "end": 8.64,
+            "value": "F"
+          },
+          {
+            "start": 8.64,
+            "end": 8.71,
+            "value": "B"
+          },
+          {
+            "start": 8.71,
+            "end": 8.85,
+            "value": "F"
+          },
+          {
+            "start": 8.85,
+            "end": 8.92,
+            "value": "C"
+          },
+          {
+            "start": 8.92,
+            "end": 9.13,
+            "value": "B"
+          },
+          {
+            "start": 9.13,
+            "end": 9.34,
+            "value": "C"
+          },
+          {
+            "start": 9.34,
+            "end": 9.48,
+            "value": "B"
+          },
+          {
+            "start": 9.48,
+            "end": 9.62,
+            "value": "E"
+          },
+          {
+            "start": 9.62,
+            "end": 9.87,
+            "value": "C"
+          },
+          {
+            "start": 9.87,
+            "end": 10.24,
+            "value": "B"
+          },
+          {
+            "start": 10.24,
+            "end": 10.31,
+            "value": "C"
+          },
+          {
+            "start": 10.31,
+            "end": 10.41,
+            "value": "F"
+          },
+          {
+            "start": 10.41,
+            "end": 10.45,
+            "value": "E"
+          },
+          {
+            "start": 10.45,
+            "end": 10.66,
+            "value": "H"
+          },
+          {
+            "start": 10.66,
+            "end": 11.02,
+            "value": "X"
+          },
+          {
+            "start": 11.02,
+            "end": 11.21,
+            "value": "C"
+          },
+          {
+            "start": 11.21,
+            "end": 11.28,
+            "value": "E"
+          },
+          {
+            "start": 11.28,
+            "end": 11.42,
+            "value": "C"
+          },
+          {
+            "start": 11.42,
+            "end": 11.77,
+            "value": "B"
+          },
+          {
+            "start": 11.77,
+            "end": 11.91,
+            "value": "E"
+          },
+          {
+            "start": 11.91,
+            "end": 11.99,
+            "value": "A"
+          },
+          {
+            "start": 11.99,
+            "end": 12.13,
+            "value": "B"
+          },
+          {
+            "start": 12.13,
+            "end": 12.27,
+            "value": "F"
+          },
+          {
+            "start": 12.27,
+            "end": 12.55,
+            "value": "C"
+          },
+          {
+            "start": 12.55,
+            "end": 12.97,
+            "value": "B"
+          },
+          {
+            "start": 12.97,
+            "end": 13.26,
+            "value": "F"
+          },
+          {
+            "start": 13.26,
+            "end": 13.38,
+            "value": "A"
+          },
+          {
+            "start": 13.38,
+            "end": 13.42,
+            "value": "B"
+          },
+          {
+            "start": 13.42,
+            "end": 13.48,
+            "value": "A"
+          },
+          {
+            "start": 13.48,
+            "end": 13.54,
+            "value": "C"
+          },
+          {
+            "start": 13.54,
+            "end": 13.62,
+            "value": "A"
+          },
+          {
+            "start": 13.62,
+            "end": 13.97,
+            "value": "B"
+          },
+          {
+            "start": 13.97,
+            "end": 14.04,
+            "value": "C"
+          },
+          {
+            "start": 14.04,
+            "end": 14.11,
+            "value": "B"
+          },
+          {
+            "start": 14.11,
+            "end": 14.19,
+            "value": "A"
+          },
+          {
+            "start": 14.19,
+            "end": 14.26,
+            "value": "D"
+          },
+          {
+            "start": 14.26,
+            "end": 14.54,
+            "value": "B"
+          },
+          {
+            "start": 14.54,
+            "end": 14.59,
+            "value": "X"
+          }
+        ]
+      }
+    },
+    {
+      "id": "split",
+      "type": "diagram",
+      "template": "split",
+      "title": "TWO BUCKETS",
+      "subtitle": "SORT EVERY TASK BEFORE YOU PICK THE TOOL",
+      "voiceDelay": 0.35,
+      "tail": 0.5,
+      "lineGap": 0.18,
+      "cards": [
+        {
+          "label": "DETERMINISTIC",
+          "sub": "SAME INPUT = SAME OUTPUT",
+          "items": [
+            "TAX MATH",
+            "ROUTING",
+            "VALIDATION"
+          ],
+          "verdict": "CODE'S HOME TURF",
+          "color": "cyan",
+          "reveal": 3.047
+        },
+        {
+          "label": "OPEN-ENDED",
+          "sub": "MANY POSSIBLE ANSWERS",
+          "items": [
+            "BRAINSTORMING",
+            "SUMMARIZING",
+            "EXPLORING OPTIONS"
+          ],
+          "verdict": "WHERE LLMs SHINE",
+          "color": "pink",
+          "reveal": 10.963
+        }
+      ],
+      "verdict": {
+        "text": "MIX THEM UP = VARIANCE WHERE YOU WANTED CERTAINTY",
+        "reveal": 16.525
+      },
+      "index": 2,
+      "fromFrame": 549,
+      "durationInFrames": 619,
+      "duration": 20.633,
+      "voice": {
+        "src": "episodes/ep01-deterministic-vs-probabilistic/draft/split.wav",
+        "duration": 19.789,
+        "gain": 1.0,
+        "mode": "draft"
+      },
+      "captions": [
+        {
+          "start": 0.35,
+          "end": 2.867,
+          "text": "Split every workflow into two buckets.",
+          "accent": "two buckets"
+        },
+        {
+          "start": 3.047,
+          "end": 7.034,
+          "text": "Deterministic: same input, same output, every time.",
+          "accent": "Deterministic"
+        },
+        {
+          "start": 7.214,
+          "end": 10.783,
+          "text": "Tax math, routing, validation. Code's home turf.",
+          "accent": "Code's home turf"
+        },
+        {
+          "start": 10.963,
+          "end": 14.556,
+          "text": "Open-ended: brainstorming, summarizing, options.",
+          "accent": "Open-ended"
+        },
+        {
+          "start": 14.736,
+          "end": 16.345,
+          "text": "That's where an LLM shines.",
+          "accent": "LLM shines"
+        },
+        {
+          "start": 16.525,
+          "end": 18.459,
+          "text": "Mix them up, and you get variance",
+          "accent": "variance"
+        },
+        {
+          "start": 18.639,
+          "end": 20.139,
+          "text": "right where you wanted certainty.",
+          "accent": "certainty"
+        }
+      ],
+      "lipsync": null
+    },
+    {
+      "id": "three",
+      "type": "diagram",
+      "template": "three",
+      "title": "THREE MOVES",
+      "subtitle": "HOW TO APPLY THE RULE",
+      "voiceDelay": 0.35,
+      "tail": 0.5,
+      "lineGap": 0.18,
+      "cards": [
+        {
+          "n": "01",
+          "title": "PLATFORM MASTERY",
+          "desc": "KNOW WHAT YOUR PLATFORM CAN DO BEFORE YOU TOUCH AI",
+          "color": "cyan",
+          "reveal": 1.894
+        },
+        {
+          "n": "02",
+          "title": "THE DETERMINISTIC DIVIDE",
+          "desc": "STANDARD AUTOMATION VS WORK THAT TRULY NEEDS A MODEL",
+          "color": "yellow",
+          "reveal": 7.064
+        },
+        {
+          "n": "03",
+          "title": "EARN THE LLM",
+          "desc": "A DELIBERATE ARCHITECTURAL CHOICE, NOT A LAZY DEFAULT",
+          "color": "pink",
+          "reveal": 13.767
+        }
+      ],
+      "index": 3,
+      "fromFrame": 1168,
+      "durationInFrames": 556,
+      "duration": 18.533,
+      "voice": {
+        "src": "episodes/ep01-deterministic-vs-probabilistic/draft/three.wav",
+        "duration": 17.7,
+        "gain": 1.0,
+        "mode": "draft"
+      },
+      "captions": [
+        {
+          "start": 0.35,
+          "end": 1.714,
+          "text": "Three moves to apply this.",
+          "accent": "Three moves"
+        },
+        {
+          "start": 1.894,
+          "end": 4.914,
+          "text": "Platform mastery first: know your platform cold",
+          "accent": "Platform mastery"
+        },
+        {
+          "start": 5.094,
+          "end": 6.884,
+          "text": "before you wire in an AI model.",
+          "accent": "AI model"
+        },
+        {
+          "start": 7.064,
+          "end": 9.432,
+          "text": "Next, draw the deterministic divide.",
+          "accent": "deterministic divide"
+        },
+        {
+          "start": 9.612,
+          "end": 11.677,
+          "text": "Decide what stays standard automation,",
+          "accent": "standard automation"
+        },
+        {
+          "start": 11.857,
+          "end": 13.587,
+          "text": "and what truly needs a model.",
+          "accent": "needs a model"
+        },
+        {
+          "start": 13.767,
+          "end": 15.315,
+          "text": "Finally, earn the LLM.",
+          "accent": "earn the LLM"
+        },
+        {
+          "start": 15.495,
+          "end": 18.049,
+          "text": "A deliberate choice, not a lazy default.",
+          "accent": "lazy default"
+        }
+      ],
+      "lipsync": null
+    },
+    {
+      "id": "face",
+      "type": "talkingHead",
+      "nameplate": "SATYA DILEEP // BUILDER-TURNED-PM",
+      "footage": {
+        "src": "episodes/ep01/face-intro.mp4",
+        "exists": false,
+        "duration": null
+      },
+      "voiceDelay": 0.35,
+      "tail": 0.45,
+      "lineGap": 0.18,
+      "index": 4,
+      "fromFrame": 1724,
+      "durationInFrames": 420,
+      "duration": 14.0,
+      "voice": {
+        "src": "episodes/ep01-deterministic-vs-probabilistic/draft/face.wav",
+        "duration": 13.216,
+        "gain": 1.0,
+        "mode": "draft"
+      },
+      "captions": [
+        {
+          "start": 0.35,
+          "end": 1.142,
+          "text": "I'm Satya.",
+          "accent": "Satya"
+        },
+        {
+          "start": 1.322,
+          "end": 3.322,
+          "text": "Over a decade building software,",
+          "accent": "building software"
+        },
+        {
+          "start": 3.502,
+          "end": 4.761,
+          "text": "now I lead product.",
+          "accent": "lead product"
+        },
+        {
+          "start": 4.941,
+          "end": 8.341,
+          "text": "I'm not anti-AI. I build with these tools every day.",
+          "accent": "not anti-AI"
+        },
+        {
+          "start": 8.521,
+          "end": 10.94,
+          "text": "I'm against using AI as a silver bullet",
+          "accent": "silver bullet"
+        },
+        {
+          "start": 11.12,
+          "end": 13.566,
+          "text": "for problems your platform can already solve.",
+          "accent": "already solve"
+        }
+      ],
+      "lipsync": null
+    },
+    {
+      "id": "clip",
+      "type": "clip",
+      "voiceDelay": 0.35,
+      "tail": 0.45,
+      "lineGap": 0.18,
+      "clip": {
+        "src": "episodes/ep01/clip-wand.mp4",
+        "label": "CONTENT CRAFTING WAND",
+        "url": "localhost:3000/wand",
+        "exists": false,
+        "duration": null
+      },
+      "notes": [
+        {
+          "n": "1",
+          "text": "MODEL: CREATIVE DRAFTING",
+          "x": 0.69,
+          "y": 0.3,
+          "color": "pink",
+          "reveal": 7.749
+        },
+        {
+          "n": "2",
+          "text": "CODE: STRUCTURE, TAGS, SAVING",
+          "x": 0.84,
+          "y": 0.84,
+          "color": "cyan",
+          "reveal": 10.353
+        }
+      ],
+      "index": 5,
+      "fromFrame": 2144,
+      "durationInFrames": 494,
+      "duration": 16.467,
+      "voice": {
+        "src": "episodes/ep01-deterministic-vs-probabilistic/draft/clip.wav",
+        "duration": 15.667,
+        "gain": 1.0,
+        "mode": "draft"
+      },
+      "captions": [
+        {
+          "start": 0.35,
+          "end": 3.095,
+          "text": "Here's the same rule in a tool I built myself.",
+          "accent": "tool I built"
+        },
+        {
+          "start": 3.275,
+          "end": 6.123,
+          "text": "My Content Crafting Wand turns rough ideas",
+          "accent": "Content Crafting Wand"
+        },
+        {
+          "start": 6.303,
+          "end": 7.569,
+          "text": "into LinkedIn drafts.",
+          "accent": "LinkedIn drafts"
+        },
+        {
+          "start": 7.749,
+          "end": 10.173,
+          "text": "The model only handles the creative part.",
+          "accent": "creative part"
+        },
+        {
+          "start": 10.353,
+          "end": 13.684,
+          "text": "Structure, tags, saving? Deterministic code,",
+          "accent": "Deterministic code"
+        },
+        {
+          "start": 13.864,
+          "end": 16.017,
+          "text": "doing its job quietly in the background.",
+          "accent": "background"
+        }
+      ],
+      "lipsync": null
+    },
+    {
+      "id": "outro",
+      "type": "endcard",
+      "set": "whiteboard-room",
+      "gesture": "wave",
+      "voiceDelay": 0.35,
+      "tail": 0.7,
+      "lineGap": 0.18,
+      "headline": [
+        "POWER TOOL.",
+        "NOT A SILVER BULLET."
+      ],
+      "next": "NEXT // EP 02: VIBE WISHING VS VIBE CODING",
+      "cta": "FOLLOW FOR TASTE TESTS + BUILDER DIARIES",
+      "index": 6,
+      "fromFrame": 2638,
+      "durationInFrames": 629,
+      "duration": 20.967,
+      "voice": {
+        "src": "episodes/ep01-deterministic-vs-probabilistic/draft/outro.wav",
+        "duration": 19.93,
+        "gain": 1.0,
+        "mode": "draft"
+      },
+      "captions": [
+        {
+          "start": 0.35,
+          "end": 2.582,
+          "text": "Before you wire a model into everything,",
+          "accent": "Before you wire"
+        },
+        {
+          "start": 2.762,
+          "end": 5.743,
+          "text": "ask: is this task actually deterministic?",
+          "accent": "deterministic"
+        },
+        {
+          "start": 5.923,
+          "end": 7.346,
+          "text": "If yes, write code.",
+          "accent": "write code"
+        },
+        {
+          "start": 7.526,
+          "end": 9.427,
+          "text": "If no, you've earned your LLM.",
+          "accent": "earned your LLM"
+        },
+        {
+          "start": 9.607,
+          "end": 12.423,
+          "text": "I'm Satya. Follow along for taste tests,",
+          "accent": "Follow along"
+        },
+        {
+          "start": 12.603,
+          "end": 14.292,
+          "text": "teardowns and builder diaries.",
+          "accent": "builder diaries"
+        },
+        {
+          "start": 14.472,
+          "end": 17.131,
+          "text": "The bottom line: AI is a power tool,",
+          "accent": "power tool"
+        },
+        {
+          "start": 17.311,
+          "end": 18.436,
+          "text": "not a silver bullet.",
+          "accent": "silver bullet"
+        },
+        {
+          "start": 18.616,
+          "end": 20.278,
+          "text": "Let's build something worth shipping.",
+          "accent": "worth shipping"
+        }
+      ],
+      "lipsync": {
+        "metadata": {
+          "duration": 19.92
+        },
+        "mouthCues": [
+          {
+            "start": 0.0,
+            "end": 0.03,
+            "value": "A"
+          },
+          {
+            "start": 0.03,
+            "end": 0.13,
+            "value": "B"
+          },
+          {
+            "start": 0.13,
+            "end": 0.27,
+            "value": "G"
+          },
+          {
+            "start": 0.27,
+            "end": 0.62,
+            "value": "F"
+          },
+          {
+            "start": 0.62,
+            "end": 0.69,
+            "value": "B"
+          },
+          {
+            "start": 0.69,
+            "end": 0.83,
+            "value": "E"
+          },
+          {
+            "start": 0.83,
+            "end": 0.9,
+            "value": "C"
+          },
+          {
+            "start": 0.9,
+            "end": 0.98,
+            "value": "A"
+          },
+          {
+            "start": 0.98,
+            "end": 1.05,
+            "value": "D"
+          },
+          {
+            "start": 1.05,
+            "end": 1.11,
+            "value": "B"
+          },
+          {
+            "start": 1.11,
+            "end": 1.18,
+            "value": "C"
+          },
+          {
+            "start": 1.18,
+            "end": 1.39,
+            "value": "B"
+          },
+          {
+            "start": 1.39,
+            "end": 1.53,
+            "value": "F"
+          },
+          {
+            "start": 1.53,
+            "end": 1.67,
+            "value": "C"
+          },
+          {
+            "start": 1.67,
+            "end": 1.74,
+            "value": "G"
+          },
+          {
+            "start": 1.74,
+            "end": 2.44,
+            "value": "B"
+          },
+          {
+            "start": 2.44,
+            "end": 2.63,
+            "value": "C"
+          },
+          {
+            "start": 2.63,
+            "end": 2.84,
+            "value": "B"
+          },
+          {
+            "start": 2.84,
+            "end": 3.1,
+            "value": "X"
+          },
+          {
+            "start": 3.1,
+            "end": 3.44,
+            "value": "B"
+          },
+          {
+            "start": 3.44,
+            "end": 3.72,
+            "value": "C"
+          },
+          {
+            "start": 3.72,
+            "end": 3.79,
+            "value": "B"
+          },
+          {
+            "start": 3.79,
+            "end": 3.98,
+            "value": "C"
+          },
+          {
+            "start": 3.98,
+            "end": 4.03,
+            "value": "E"
+          },
+          {
+            "start": 4.03,
+            "end": 4.28,
+            "value": "F"
+          },
+          {
+            "start": 4.28,
+            "end": 4.56,
+            "value": "B"
+          },
+          {
+            "start": 4.56,
+            "end": 4.7,
+            "value": "E"
+          },
+          {
+            "start": 4.7,
+            "end": 4.77,
+            "value": "A"
+          },
+          {
+            "start": 4.77,
+            "end": 4.84,
+            "value": "B"
+          },
+          {
+            "start": 4.84,
+            "end": 4.9,
+            "value": "A"
+          },
+          {
+            "start": 4.9,
+            "end": 5.06,
+            "value": "B"
+          },
+          {
+            "start": 5.06,
+            "end": 5.2,
+            "value": "C"
+          },
+          {
+            "start": 5.2,
+            "end": 5.34,
+            "value": "B"
+          },
+          {
+            "start": 5.34,
+            "end": 5.6,
+            "value": "X"
+          },
+          {
+            "start": 5.6,
+            "end": 5.72,
+            "value": "B"
+          },
+          {
+            "start": 5.72,
+            "end": 5.79,
+            "value": "G"
+          },
+          {
+            "start": 5.79,
+            "end": 6.0,
+            "value": "C"
+          },
+          {
+            "start": 6.0,
+            "end": 6.35,
+            "value": "B"
+          },
+          {
+            "start": 6.35,
+            "end": 6.63,
+            "value": "E"
+          },
+          {
+            "start": 6.63,
+            "end": 6.91,
+            "value": "B"
+          },
+          {
+            "start": 6.91,
+            "end": 7.2,
+            "value": "X"
+          },
+          {
+            "start": 7.2,
+            "end": 7.29,
+            "value": "B"
+          },
+          {
+            "start": 7.29,
+            "end": 7.43,
+            "value": "G"
+          },
+          {
+            "start": 7.43,
+            "end": 7.5,
+            "value": "C"
+          },
+          {
+            "start": 7.5,
+            "end": 7.64,
+            "value": "E"
+          },
+          {
+            "start": 7.64,
+            "end": 7.82,
+            "value": "F"
+          },
+          {
+            "start": 7.82,
+            "end": 7.99,
+            "value": "B"
+          },
+          {
+            "start": 7.99,
+            "end": 8.2,
+            "value": "E"
+          },
+          {
+            "start": 8.2,
+            "end": 8.34,
+            "value": "F"
+          },
+          {
+            "start": 8.34,
+            "end": 8.41,
+            "value": "B"
+          },
+          {
+            "start": 8.41,
+            "end": 8.55,
+            "value": "H"
+          },
+          {
+            "start": 8.55,
+            "end": 8.62,
+            "value": "C"
+          },
+          {
+            "start": 8.62,
+            "end": 8.69,
+            "value": "H"
+          },
+          {
+            "start": 8.69,
+            "end": 8.83,
+            "value": "C"
+          },
+          {
+            "start": 8.83,
+            "end": 9.26,
+            "value": "A"
+          },
+          {
+            "start": 9.26,
+            "end": 9.3,
+            "value": "C"
+          },
+          {
+            "start": 9.3,
+            "end": 9.34,
+            "value": "B"
+          },
+          {
+            "start": 9.34,
+            "end": 9.43,
+            "value": "A"
+          },
+          {
+            "start": 9.43,
+            "end": 9.53,
+            "value": "B"
+          },
+          {
+            "start": 9.53,
+            "end": 9.6,
+            "value": "C"
+          },
+          {
+            "start": 9.6,
+            "end": 9.81,
+            "value": "B"
+          },
+          {
+            "start": 9.81,
+            "end": 10.02,
+            "value": "C"
+          },
+          {
+            "start": 10.02,
+            "end": 10.21,
+            "value": "B"
+          },
+          {
+            "start": 10.21,
+            "end": 10.27,
+            "value": "G"
+          },
+          {
+            "start": 10.27,
+            "end": 10.33,
+            "value": "D"
+          },
+          {
+            "start": 10.33,
+            "end": 10.47,
+            "value": "E"
+          },
+          {
+            "start": 10.47,
+            "end": 10.54,
+            "value": "F"
+          },
+          {
+            "start": 10.54,
+            "end": 10.61,
+            "value": "C"
+          },
+          {
+            "start": 10.61,
+            "end": 10.89,
+            "value": "E"
+          },
+          {
+            "start": 10.89,
+            "end": 10.96,
+            "value": "G"
+          },
+          {
+            "start": 10.96,
+            "end": 11.03,
+            "value": "E"
+          },
+          {
+            "start": 11.03,
+            "end": 11.24,
+            "value": "C"
+          },
+          {
+            "start": 11.24,
+            "end": 11.45,
+            "value": "B"
+          },
+          {
+            "start": 11.45,
+            "end": 11.66,
+            "value": "C"
+          },
+          {
+            "start": 11.66,
+            "end": 12.01,
+            "value": "B"
+          },
+          {
+            "start": 12.01,
+            "end": 12.16,
+            "value": "X"
+          },
+          {
+            "start": 12.16,
+            "end": 12.5,
+            "value": "B"
+          },
+          {
+            "start": 12.5,
+            "end": 12.57,
+            "value": "C"
+          },
+          {
+            "start": 12.57,
+            "end": 12.64,
+            "value": "E"
+          },
+          {
+            "start": 12.64,
+            "end": 12.71,
+            "value": "C"
+          },
+          {
+            "start": 12.71,
+            "end": 12.85,
+            "value": "B"
+          },
+          {
+            "start": 12.85,
+            "end": 12.93,
+            "value": "A"
+          },
+          {
+            "start": 12.93,
+            "end": 13.26,
+            "value": "B"
+          },
+          {
+            "start": 13.26,
+            "end": 13.4,
+            "value": "C"
+          },
+          {
+            "start": 13.4,
+            "end": 13.61,
+            "value": "E"
+          },
+          {
+            "start": 13.61,
+            "end": 13.89,
+            "value": "B"
+          },
+          {
+            "start": 13.89,
+            "end": 14.15,
+            "value": "X"
+          },
+          {
+            "start": 14.15,
+            "end": 14.19,
+            "value": "B"
+          },
+          {
+            "start": 14.19,
+            "end": 14.27,
+            "value": "A"
+          },
+          {
+            "start": 14.27,
+            "end": 14.37,
+            "value": "D"
+          },
+          {
+            "start": 14.37,
+            "end": 14.51,
+            "value": "B"
+          },
+          {
+            "start": 14.51,
+            "end": 14.6,
+            "value": "A"
+          },
+          {
+            "start": 14.6,
+            "end": 14.71,
+            "value": "H"
+          },
+          {
+            "start": 14.71,
+            "end": 14.85,
+            "value": "C"
+          },
+          {
+            "start": 14.85,
+            "end": 15.27,
+            "value": "B"
+          },
+          {
+            "start": 15.27,
+            "end": 15.39,
+            "value": "C"
+          },
+          {
+            "start": 15.39,
+            "end": 15.46,
+            "value": "B"
+          },
+          {
+            "start": 15.46,
+            "end": 15.53,
+            "value": "C"
+          },
+          {
+            "start": 15.53,
+            "end": 15.81,
+            "value": "B"
+          },
+          {
+            "start": 15.81,
+            "end": 15.89,
+            "value": "A"
+          },
+          {
+            "start": 15.89,
+            "end": 16.1,
+            "value": "C"
+          },
+          {
+            "start": 16.1,
+            "end": 16.24,
+            "value": "E"
+          },
+          {
+            "start": 16.24,
+            "end": 16.52,
+            "value": "F"
+          },
+          {
+            "start": 16.52,
+            "end": 16.73,
+            "value": "E"
+          },
+          {
+            "start": 16.73,
+            "end": 16.99,
+            "value": "B"
+          },
+          {
+            "start": 16.99,
+            "end": 17.05,
+            "value": "C"
+          },
+          {
+            "start": 17.05,
+            "end": 17.11,
+            "value": "D"
+          },
+          {
+            "start": 17.11,
+            "end": 17.25,
+            "value": "C"
+          },
+          {
+            "start": 17.25,
+            "end": 17.53,
+            "value": "B"
+          },
+          {
+            "start": 17.53,
+            "end": 17.6,
+            "value": "E"
+          },
+          {
+            "start": 17.6,
+            "end": 17.68,
+            "value": "A"
+          },
+          {
+            "start": 17.68,
+            "end": 17.97,
+            "value": "F"
+          },
+          {
+            "start": 17.97,
+            "end": 18.29,
+            "value": "B"
+          },
+          {
+            "start": 18.29,
+            "end": 18.36,
+            "value": "H"
+          },
+          {
+            "start": 18.36,
+            "end": 18.43,
+            "value": "B"
+          },
+          {
+            "start": 18.43,
+            "end": 18.51,
+            "value": "A"
+          },
+          {
+            "start": 18.51,
+            "end": 18.8,
+            "value": "B"
+          },
+          {
+            "start": 18.8,
+            "end": 18.87,
+            "value": "C"
+          },
+          {
+            "start": 18.87,
+            "end": 18.95,
+            "value": "A"
+          },
+          {
+            "start": 18.95,
+            "end": 19.17,
+            "value": "B"
+          },
+          {
+            "start": 19.17,
+            "end": 19.24,
+            "value": "F"
+          },
+          {
+            "start": 19.24,
+            "end": 19.31,
+            "value": "E"
+          },
+          {
+            "start": 19.31,
+            "end": 19.52,
+            "value": "B"
+          },
+          {
+            "start": 19.52,
+            "end": 19.6,
+            "value": "A"
+          },
+          {
+            "start": 19.6,
+            "end": 19.86,
+            "value": "B"
+          },
+          {
+            "start": 19.86,
+            "end": 19.92,
+            "value": "X"
+          }
+        ]
+      }
+    }
+  ]
+}

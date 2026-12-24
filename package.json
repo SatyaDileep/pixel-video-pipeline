@@ -23,8 +23,12 @@
     "render:door:clear:landscape": "remotion render src/index.ts GeekDoorLandscapeClear out/landscape/door-clear.mp4",
     "render:gallery:landscape": "remotion render src/index.ts SetGalleryLandscape out/landscape/set-gallery.mp4",
     "still": "remotion still src/index.ts GeekDemo out/still.png",
-    "voice": "python pipeline/voice.py",
-    "lipsync": "python pipeline/lipsync.py"
+    "episode": "python pipeline/episode.py",
+    "episode:all": "python pipeline/episode.py --all",
+    "ep01": "python pipeline/episode.py ep01-deterministic-vs-probabilistic",
+    "render:ep01": "remotion render src/index.ts Episode01Portrait out/episodes/ep01-deterministic-vs-probabilistic/ep01-portrait.mp4 --codec=h264",
+    "render:ep01:landscape": "remotion render src/index.ts Episode01Landscape out/episodes/ep01-deterministic-vs-probabilistic/ep01-landscape.mp4 --codec=h264",
+    "render:ep01:both": "npm run render:ep01 && npm run render:ep01:landscape"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",

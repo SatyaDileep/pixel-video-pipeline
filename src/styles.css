@@ -213,3 +213,356 @@
   line-height: 1.75;
   text-align: left;
 }
+
+/* ---------------------------------------------------------------------------
+   Episodes (authoring manifest -> resolved manifest -> Episode composition)
+   All sizes are output pixels (1080x1920 portrait / 1920x1080 landscape) so
+   the same overlays line up with the 2x-upscaled stage canvas in both formats.
+   --------------------------------------------------------------------------- */
+
+.ep-hud {
+  z-index: 60;
+}
+
+.hud-scrim {
+  z-index: 55;
+}
+
+.ep-caption {
+  z-index: 50;
+}
+
+/* --- Real footage inside the CRT monitor (talkingHead) ------------------- */
+
+.ep-footage-window {
+  position: absolute;
+  z-index: 5;
+  overflow: hidden;
+  background: #05040b;
+}
+
+.ep-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.22) 2px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0) 5px
+  );
+  box-shadow: inset 0 0 42px rgba(4, 2, 12, 0.72);
+}
+
+.ep-scanlines-soft {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.1) 0px,
+    rgba(0, 0, 0, 0.1) 2px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0) 6px
+  );
+  box-shadow: inset 0 0 28px rgba(4, 2, 12, 0.45);
+}
+
+.ep-scanbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9%;
+  pointer-events: none;
+  background: linear-gradient(
+    rgba(45, 226, 230, 0),
+    rgba(45, 226, 230, 0.14),
+    rgba(45, 226, 230, 0)
+  );
+  mix-blend-mode: screen;
+}
+
+/* --- Screen recording (clip) --------------------------------------------- */
+
+.ep-clip-video {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  background: #05040b;
+}
+
+.ep-browser {
+  position: absolute;
+  z-index: 3;
+  border-style: solid;
+  border-color: #2de2e6;
+  background: transparent;
+  box-shadow: 8px 8px 0 rgba(255, 45, 111, 0.85);
+  pointer-events: none;
+}
+
+.ep-browser-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 0 18px;
+  background: linear-gradient(#241d44, #17122c);
+  border-bottom-style: solid;
+  border-bottom-color: #2de2e6;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.ep-browser-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.ep-browser-dot {
+  display: block;
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.ep-browser-title {
+  font-family: "Press Start 2P", monospace;
+  line-height: 1;
+  color: #ffe03c;
+  text-shadow: 2px 2px 0 #17111f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.ep-browser-url {
+  font-family: "Press Start 2P", monospace;
+  line-height: 1;
+  color: #b9c8e8;
+  text-shadow: 2px 2px 0 #17111f;
+  margin-left: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
+  opacity: 0.9;
+}
+
+/* --- Pins + field notes --------------------------------------------------- */
+
+.ep-pin,
+.ep-pin-ring {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.ep-pin-ring {
+  z-index: 6;
+  border-style: solid;
+  border-width: 4px;
+}
+
+.ep-pin {
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 7, 20, 0.94);
+  border-style: solid;
+  border-width: 4px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #17111f;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5);
+}
+
+.ep-notes {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  font-family: "Press Start 2P", monospace;
+  pointer-events: none;
+}
+
+.ep-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 3px dashed rgba(45, 226, 230, 0.35);
+  font-size: 20px;
+  line-height: 1;
+  color: #2de2e6;
+  text-shadow: 2px 2px 0 #17111f;
+  white-space: nowrap;
+}
+
+.ep-notes-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ep-notes-dot {
+  width: 12px;
+  height: 12px;
+  background: #ffe03c;
+  box-shadow: 2px 2px 0 #17111f;
+  flex: 0 0 auto;
+}
+
+.ep-notes-count {
+  font-size: 14px;
+  color: #ff2d6f;
+  text-shadow: 2px 2px 0 #17111f;
+  flex: 0 0 auto;
+}
+
+.ep-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.ep-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 20px 20px;
+  background: rgba(11, 7, 20, 0.93);
+  border-style: solid;
+  border-width: 4px;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+  will-change: transform, opacity;
+}
+
+.ep-note-ghost {
+  border-style: dashed;
+  border-color: rgba(185, 200, 232, 0.32);
+  background: rgba(11, 7, 20, 0.55);
+  box-shadow: none;
+  opacity: 0.72;
+}
+
+.ep-note-ghost .ep-note-num {
+  border-color: rgba(185, 200, 232, 0.35);
+  color: rgba(185, 200, 232, 0.55);
+  background: rgba(185, 200, 232, 0.06);
+}
+
+.ep-note-ghost .ep-note-kicker,
+.ep-note-ghost .ep-note-text {
+  color: rgba(185, 200, 232, 0.55);
+}
+
+.ep-note-num {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-width: 4px;
+  box-sizing: border-box;
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #17111f;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.ep-note-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ep-note-kicker {
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #2de2e6;
+  text-shadow: 2px 2px 0 #17111f;
+  overflow-wrap: anywhere;
+}
+
+.ep-note-text {
+  font-size: 18px;
+  line-height: 1.75;
+  color: #fff8ee;
+  text-shadow: 3px 3px 0 #17111f;
+  overflow-wrap: anywhere;
+}
+
+.ep-notes-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 3px dashed rgba(45, 226, 230, 0.22);
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(185, 200, 232, 0.68);
+  text-shadow: 2px 2px 0 #17111f;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Landscape has a narrow side column; tighten typography slightly. */
+.landscape .ep-notes-head {
+  font-size: 18px;
+}
+
+.landscape .ep-notes-count {
+  font-size: 12px;
+}
+
+.landscape .ep-note {
+  gap: 14px;
+  padding: 16px 14px;
+}
+
+.landscape .ep-note-num {
+  flex-basis: 42px;
+  width: 42px;
+  height: 42px;
+  font-size: 16px;
+}
+
+.landscape .ep-note-kicker {
+  margin-bottom: 10px;
+  font-size: 10px;
+}
+
+.landscape .ep-note-text {
+  font-size: 15px;
+  line-height: 1.75;
+  text-shadow: 2px 2px 0 #17111f;
+}
+
+.landscape .ep-notes-foot {
+  font-size: 10px;
+}
+
+.landscape .ep-pin,
+.landscape .ep-pin-ring {
+  width: 48px;
+  height: 48px;
+}
+
+.landscape .ep-pin {
+  font-size: 16px;
+}

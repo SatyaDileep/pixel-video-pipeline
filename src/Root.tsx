@@ -1,9 +1,11 @@
-import type { FC } from "react";
+import { Fragment, type FC } from "react";
 import { Composition } from "remotion";
 import { Demo } from "./Demo";
 import { DoorDemo } from "./DoorDemo";
 import { Family } from "./Family";
 import { SetGallery } from "./SetGallery";
+import { Episode } from "./episode/Episode";
+import { EPISODES } from "./episodes";
 import { FPS, OUTPUT_H, OUTPUT_W } from "./engine/constants";
 import { DEMO_FRAMES } from "./engine/demoTimeline";
 import { FAMILY_FRAMES } from "./engine/familyTimeline";
@@ -145,6 +147,30 @@ export const RemotionRoot: FC = () => {
         height={LANDSCAPE.outputH}
         defaultProps={{ format: "landscape" as const }}
       />
+
+      {/* Episodes: one portrait + one landscape composition per resolved manifest. */}
+      {EPISODES.map((ep) => (
+        <Fragment key={ep.slug}>
+          <Composition
+            id={`${ep.compositionBase}Portrait`}
+            component={Episode}
+            durationInFrames={ep.totalFrames}
+            fps={ep.fps}
+            width={OUTPUT_W}
+            height={OUTPUT_H}
+            defaultProps={{ slug: ep.slug, format: "portrait" as const }}
+          />
+          <Composition
+            id={`${ep.compositionBase}Landscape`}
+            component={Episode}
+            durationInFrames={ep.totalFrames}
+            fps={ep.fps}
+            width={LANDSCAPE.outputW}
+            height={LANDSCAPE.outputH}
+            defaultProps={{ slug: ep.slug, format: "landscape" as const }}
+          />
+        </Fragment>
+      ))}
     </>
   );
 };

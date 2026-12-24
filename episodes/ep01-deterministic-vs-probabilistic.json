@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "index": "01",
+  "slug": "ep01-deterministic-vs-probabilistic",
+  "series": "THE CONDUCTOR",
+  "episode": "EP 01",
+  "title": "Never hand a deterministic task to a probabilistic model",
+  "shortTitle": "Deterministic vs Probabilistic",
+  "channel": "SATYA DILEEP",
+  "handle": "@satyadileep",
+  "music": null,
+  "note": "Authoring manifest. Run `python pipeline/episode.py ep01-deterministic-vs-probabilistic` to build draft VO + lipsync + resolved timing (src/data/episodes/<slug>.json). Drop recorded WAVs into public/episodes/<slug>/<sceneId>.wav to replace draft TTS; drop video files into public/episodes/ep01/ for footage scenes.",
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "duration": 2.9,
+      "kicker": "THE FIRST RULE // EP 01",
+      "lines": ["NEVER HAND A", "DETERMINISTIC TASK", "TO A", "PROBABILISTIC MODEL"],
+      "accent": "PROBABILISTIC MODEL",
+      "sub": "TASTE OVER TOOLS // SATYA DILEEP"
+    },
+    {
+      "id": "hook",
+      "type": "monologue",
+      "set": "whiteboard-room",
+      "gesture": "explain",
+      "voiceDelay": 0.35,
+      "tail": 0.45,
+      "lineGap": 0.18,
+      "captions": [
+        { "text": "Hey builders. Quick question.", "accent": "Quick question" },
+        { "text": "Would you ask a brilliant improviser to do your taxes?", "accent": "your taxes" },
+        { "text": "Exactly.", "accent": "Exactly" },
+        { "text": "So why hand probabilistic models", "accent": "probabilistic models" },
+        { "text": "tasks with one right answer?", "accent": "one right answer" },
+        { "text": "Here's the rule: never hand a deterministic task", "accent": "never hand" },
+        { "text": "to a probabilistic model.", "accent": "probabilistic model" }
+      ]
+    },
+    {
+      "id": "split",
+      "type": "diagram",
+      "template": "split",
+      "title": "TWO BUCKETS",
+      "subtitle": "SORT EVERY TASK BEFORE YOU PICK THE TOOL",
+      "voiceDelay": 0.35,
+      "tail": 0.5,
+      "lineGap": 0.18,
+      "captions": [
+        { "text": "Split every workflow into two buckets.", "accent": "two buckets" },
+        { "text": "Deterministic: same input, same output, every time.", "accent": "Deterministic" },
+        { "text": "Tax math, routing, validation. Code's home turf.", "accent": "Code's home turf" },
+        { "text": "Open-ended: brainstorming, summarizing, options.", "accent": "Open-ended" },
+        { "text": "That's where an LLM shines.", "accent": "LLM shines" },
+        { "text": "Mix them up, and you get variance", "accent": "variance" },
+        { "text": "right where you wanted certainty.", "accent": "certainty" }
+      ],
+      "cards": [
+        {
+          "label": "DETERMINISTIC",
+          "sub": "SAME INPUT = SAME OUTPUT",
+          "items": ["TAX MATH", "ROUTING", "VALIDATION"],
+          "verdict": "CODE'S HOME TURF",
+          "color": "cyan",
+          "revealAt": 1
+        },
+        {
+          "label": "OPEN-ENDED",
+          "sub": "MANY POSSIBLE ANSWERS",
+          "items": ["BRAINSTORMING", "SUMMARIZING", "EXPLORING OPTIONS"],
+          "verdict": "WHERE LLMs SHINE",
+          "color": "pink",
+          "revealAt": 3
+        }
+      ],
+      "verdict": {
+        "text": "MIX THEM UP = VARIANCE WHERE YOU WANTED CERTAINTY",
+        "revealAt": 5
+      }
+    },
+    {
+      "id": "three",
+      "type": "diagram",
+      "template": "three",
+      "title": "THREE MOVES",
+      "subtitle": "HOW TO APPLY THE RULE",
+      "voiceDelay": 0.35,
+      "tail": 0.5,
+      "lineGap": 0.18,
+      "captions": [
+        { "text": "Three moves to apply this.", "accent": "Three moves" },
+        { "text": "Platform mastery first: know your platform cold", "accent": "Platform mastery" },
+        { "text": "before you wire in an AI model.", "accent": "AI model" },
+        { "text": "Next, draw the deterministic divide.", "accent": "deterministic divide" },
+        { "text": "Decide what stays standard automation,", "accent": "standard automation" },
+        { "text": "and what truly needs a model.", "accent": "needs a model" },
+        { "text": "Finally, earn the LLM.", "accent": "earn the LLM" },
+        { "text": "A deliberate choice, not a lazy default.", "accent": "lazy default" }
+      ],
+      "cards": [
+        {
+          "n": "01",
+          "title": "PLATFORM MASTERY",
+          "desc": "KNOW WHAT YOUR PLATFORM CAN DO BEFORE YOU TOUCH AI",
+          "color": "cyan",
+          "revealAt": 1
+        },
+        {
+          "n": "02",
+          "title": "THE DETERMINISTIC DIVIDE",
+          "desc": "STANDARD AUTOMATION VS WORK THAT TRULY NEEDS A MODEL",
+          "color": "yellow",
+          "revealAt": 3
+        },
+        {
+          "n": "03",
+          "title": "EARN THE LLM",
+          "desc": "A DELIBERATE ARCHITECTURAL CHOICE, NOT A LAZY DEFAULT",
+          "color": "pink",
+          "revealAt": 6
+        }
+      ]
+    },
+    {
+      "id": "face",
+      "type": "talkingHead",
+      "nameplate": "SATYA DILEEP // BUILDER-TURNED-PM",
+      "footage": { "src": "episodes/ep01/face-intro.mp4" },
+      "voiceDelay": 0.35,
+      "tail": 0.45,
+      "lineGap": 0.18,
+      "captions": [
+        { "text": "I'm Satya.", "accent": "Satya" },
+        { "text": "Over a decade building software,", "accent": "building software" },
+        { "text": "now I lead product.", "accent": "lead product" },
+        { "text": "I'm not anti-AI. I build with these tools every day.", "accent": "not anti-AI" },
+        { "text": "I'm against using AI as a silver bullet", "accent": "silver bullet" },
+        { "text": "for problems your platform can already solve.", "accent": "already solve" }
+      ]
+    },
+    {
+      "id": "clip",
+      "type": "clip",
+      "voiceDelay": 0.35,
+      "tail": 0.45,
+      "lineGap": 0.18,
+      "clip": {
+        "src": "episodes/ep01/clip-wand.mp4",
+        "label": "CONTENT CRAFTING WAND",
+        "url": "localhost:3000/wand"
+      },
+      "captions": [
+        { "text": "Here's the same rule in a tool I built myself.", "accent": "tool I built" },
+        { "text": "My Content Crafting Wand turns rough ideas", "accent": "Content Crafting Wand" },
+        { "text": "into LinkedIn drafts.", "accent": "LinkedIn drafts" },
+        { "text": "The model only handles the creative part.", "accent": "creative part" },
+        { "text": "Structure, tags, saving? Deterministic code,", "accent": "Deterministic code" },
+        { "text": "doing its job quietly in the background.", "accent": "background" }
+      ],
+      "notes": [
+        { "n": "1", "text": "MODEL: CREATIVE DRAFTING", "x": 0.69, "y": 0.3, "revealAt": 3, "color": "pink" },
+        { "n": "2", "text": "CODE: STRUCTURE, TAGS, SAVING", "x": 0.84, "y": 0.84, "revealAt": 4, "color": "cyan" }
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "endcard",
+      "set": "whiteboard-room",
+      "gesture": "wave",
+      "voiceDelay": 0.35,
+      "tail": 0.7,
+      "lineGap": 0.18,
+      "headline": ["POWER TOOL.", "NOT A SILVER BULLET."],
+      "next": "NEXT // EP 02: VIBE WISHING VS VIBE CODING",
+      "cta": "FOLLOW FOR TASTE TESTS + BUILDER DIARIES",
+      "captions": [
+        { "text": "Before you wire a model into everything,", "accent": "Before you wire" },
+        { "text": "ask: is this task actually deterministic?", "accent": "deterministic" },
+        { "text": "If yes, write code.", "accent": "write code" },
+        { "text": "If no, you've earned your LLM.", "accent": "earned your LLM" },
+        { "text": "I'm Satya. Follow along for taste tests,", "accent": "Follow along" },
+        { "text": "teardowns and builder diaries.", "accent": "builder diaries" },
+        { "text": "The bottom line: AI is a power tool,", "accent": "power tool" },
+        { "text": "not a silver bullet.", "accent": "silver bullet" },
+        { "text": "Let's build something worth shipping.", "accent": "worth shipping" }
+      ]
+    }
+  ]
+}

@@ -3,3 +3,5 @@ out/
 records/
 .DS_Store
 *.log
+public/episodes/*/draft/_tts/
+public/episodes/*/draft/*-footage.wav
